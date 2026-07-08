@@ -1,0 +1,78 @@
+@utility text-display {
+  font-size: var(--font-size-display);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-tight);
+  font-weight: 700;
+}
+
+@utility text-title-lg {
+  font-size: var(--font-size-title-lg);
+  line-height: var(--line-height-snug);
+  letter-spacing: var(--letter-spacing-tight);
+  font-weight: 600;
+}
+
+@utility text-title-md {
+  font-size: var(--font-size-title-md);
+  line-height: var(--line-height-snug);
+  letter-spacing: var(--letter-spacing-tight);
+  font-weight: 600;
+}
+
+@utility text-body-lg {
+  font-size: var(--font-size-body-lg);
+  line-height: var(--line-height-normal);
+  font-weight: 400;
+}
+
+@utility text-body-md {
+  font-size: var(--font-size-body-md);
+  line-height: var(--line-height-normal);
+  font-weight: 400;
+}
+
+@utility text-body-sm {
+  font-size: var(--font-size-body-sm);
+  line-height: var(--line-height-normal);
+  font-weight: 400;
+}
+
+@utility text-caption {
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-normal);
+  font-weight: 500;
+  color: var(--text-tertiary);
+}
+
+@utility text-overline {
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-normal);
+  letter-spacing: var(--letter-spacing-wide);
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+@utility shadow-elevation-xs {
+  box-shadow: var(--shadow-xs);
+}
+
+@utility shadow-elevation-sm {
+  box-shadow: var(--shadow-sm);
+}
+
+@utility shadow-elevation-md {
+  box-shadow: var(--shadow-md);
+}
+
+@utility shadow-elevation-lg {
+  box-shadow: var(--shadow-lg);
+}
+
+@utility shadow-elevation-xl {
+  box-shadow: var(--shadow-xl);
+}
+
+@utility shadow-elevation-brand {
+  box-shadow: var(--shadow-brand);
+}

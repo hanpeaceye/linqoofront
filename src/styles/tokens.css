@@ -1,0 +1,177 @@
+/*
+ * Linkoo Design Tokens
+ * Tailwind v4 @theme 연동 + shadcn/ui CSS 변수 호환
+ */
+
+:root {
+  /* ── Brand ── */
+  --brand: oklch(0.52 0.19 275);
+  --brand-foreground: oklch(0.99 0 0);
+  --brand-muted: oklch(0.52 0.19 275 / 12%);
+
+  /* ── Semantic ── */
+  --success: oklch(0.58 0.14 155);
+  --success-foreground: oklch(0.99 0 0);
+  --success-muted: oklch(0.58 0.14 155 / 12%);
+
+  --warning: oklch(0.72 0.15 75);
+  --warning-foreground: oklch(0.25 0.04 75);
+  --warning-muted: oklch(0.72 0.15 75 / 14%);
+
+  --info: oklch(0.58 0.14 240);
+  --info-foreground: oklch(0.99 0 0);
+  --info-muted: oklch(0.58 0.14 240 / 12%);
+
+  /* ── Surface ── */
+  --surface: oklch(1 0 0);
+  --surface-raised: oklch(0.985 0 0);
+  --surface-overlay: oklch(1 0 0 / 92%);
+
+  /* ── Text ── */
+  --text-primary: oklch(0.145 0 0);
+  --text-secondary: oklch(0.45 0 0);
+  --text-tertiary: oklch(0.62 0 0);
+  --text-inverse: oklch(0.985 0 0);
+
+  /* ── Spacing (4px grid) ── */
+  --space-0: 0px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  --page-x: var(--space-4);
+  --page-y: var(--space-4);
+  --section-gap: var(--space-6);
+  --stack-gap: var(--space-3);
+  --inline-gap: var(--space-2);
+
+  /* ── Radius ── */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-full: 9999px;
+
+  /* ── Shadow ── */
+  --shadow-xs: 0 1px 2px oklch(0 0 0 / 4%);
+  --shadow-sm: 0 2px 8px oklch(0 0 0 / 6%);
+  --shadow-md: 0 8px 24px oklch(0 0 0 / 8%);
+  --shadow-lg: 0 16px 40px oklch(0 0 0 / 10%);
+  --shadow-xl: 0 24px 56px oklch(0 0 0 / 14%);
+  --shadow-brand: 0 8px 24px oklch(0.52 0.19 275 / 22%);
+
+  /* ── Typography ── */
+  --font-size-display: 1.75rem;
+  --font-size-title-lg: 1.25rem;
+  --font-size-title-md: 1.125rem;
+  --font-size-body-lg: 1rem;
+  --font-size-body-md: 0.875rem;
+  --font-size-body-sm: 0.75rem;
+  --font-size-caption: 0.6875rem;
+
+  --line-height-tight: 1.2;
+  --line-height-snug: 1.35;
+  --line-height-normal: 1.5;
+  --line-height-relaxed: 1.625;
+
+  --letter-spacing-tight: -0.02em;
+  --letter-spacing-normal: 0;
+  --letter-spacing-wide: 0.04em;
+
+  /* ── Component ── */
+  --nav-height: 64px;
+  --header-height: 56px;
+  --plaza-chat-bar-height: 52px;
+  --input-height: 44px;
+  --input-height-sm: 36px;
+  --button-height: 44px;
+  --button-height-sm: 36px;
+  --button-height-lg: 48px;
+  --avatar-size-sm: 32px;
+  --avatar-size-md: 40px;
+  --avatar-size-lg: 48px;
+  --avatar-size-xl: 64px;
+
+  /* ── shadcn/ui bridge ── */
+  --radius: 0.75rem;
+  --background: var(--surface);
+  --foreground: var(--text-primary);
+  --card: var(--surface-raised);
+  --card-foreground: var(--text-primary);
+  --popover: var(--surface-raised);
+  --popover-foreground: var(--text-primary);
+  --primary: var(--brand);
+  --primary-foreground: var(--brand-foreground);
+  --secondary: oklch(0.96 0.01 275);
+  --secondary-foreground: var(--text-primary);
+  --muted: oklch(0.965 0.005 275);
+  --muted-foreground: var(--text-secondary);
+  --accent: oklch(0.955 0.02 275);
+  --accent-foreground: var(--text-primary);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.91 0.01 275);
+  --input: oklch(0.91 0.01 275);
+  --ring: oklch(0.52 0.19 275 / 40%);
+}
+
+.dark {
+  --brand: oklch(0.68 0.17 275);
+  --brand-foreground: oklch(0.15 0.02 275);
+  --brand-muted: oklch(0.68 0.17 275 / 16%);
+
+  --success: oklch(0.68 0.14 155);
+  --success-foreground: oklch(0.15 0.02 155);
+  --success-muted: oklch(0.68 0.14 155 / 16%);
+
+  --warning: oklch(0.78 0.13 75);
+  --warning-foreground: oklch(0.2 0.04 75);
+  --warning-muted: oklch(0.78 0.13 75 / 16%);
+
+  --info: oklch(0.68 0.12 240);
+  --info-foreground: oklch(0.15 0.02 240);
+  --info-muted: oklch(0.68 0.12 240 / 16%);
+
+  --surface: oklch(0.145 0.01 275);
+  --surface-raised: oklch(0.19 0.015 275);
+  --surface-overlay: oklch(0.19 0.015 275 / 92%);
+
+  --text-primary: oklch(0.97 0 0);
+  --text-secondary: oklch(0.72 0.01 275);
+  --text-tertiary: oklch(0.58 0.01 275);
+  --text-inverse: oklch(0.145 0 0);
+
+  --shadow-xs: 0 1px 2px oklch(0 0 0 / 20%);
+  --shadow-sm: 0 2px 8px oklch(0 0 0 / 28%);
+  --shadow-md: 0 8px 24px oklch(0 0 0 / 32%);
+  --shadow-lg: 0 16px 40px oklch(0 0 0 / 36%);
+  --shadow-xl: 0 24px 56px oklch(0 0 0 / 40%);
+  --shadow-brand: 0 8px 24px oklch(0.68 0.17 275 / 28%);
+
+  --background: var(--surface);
+  --foreground: var(--text-primary);
+  --card: var(--surface-raised);
+  --card-foreground: var(--text-primary);
+  --popover: var(--surface-raised);
+  --popover-foreground: var(--text-primary);
+  --primary: var(--brand);
+  --primary-foreground: var(--brand-foreground);
+  --secondary: oklch(0.24 0.02 275);
+  --secondary-foreground: var(--text-primary);
+  --muted: oklch(0.24 0.015 275);
+  --muted-foreground: var(--text-secondary);
+  --accent: oklch(0.26 0.025 275);
+  --accent-foreground: var(--text-primary);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 12%);
+  --ring: oklch(0.68 0.17 275 / 35%);
+}

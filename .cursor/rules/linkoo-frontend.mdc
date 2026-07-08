@@ -1,0 +1,51 @@
+---
+description: Linkoo 프론트엔드 개발 규칙 (React + Vite + TS + Tailwind + shadcn/ui)
+alwaysApply: true
+---
+
+# Linkoo Frontend Standards
+
+## Stack
+- React + Vite + TypeScript + TailwindCSS v4 + shadcn/ui
+- React Router, Zustand, TanStack Query, Framer Motion
+- React Hook Form + Zod, Icons: `lucide-react`
+- API: mock data for now (real API later)
+
+## Layout & Design
+- Mobile-first; base viewport **390×844** (iPhone 15), responsive beyond that
+- Clean SNS-style UI; reference Apple HIG + Material 3
+- Tailwind only — no CSS modules, styled-components, or inline styles
+- Accessibility: semantic HTML, ARIA where needed, keyboard/focus support
+
+## Folder Structure
+
+```
+src/
+  assets/
+  components/       # Feature 단위 (home/, explore/, common/, ui/)
+  pages/            # Feature 단위 (home/, explore/, create/, profile/, error/)
+  hooks/            # Feature 단위 (home/, ...)
+  store/            # Feature 단위 Zustand stores
+  services/         # Feature 단위 API/mock services
+  constants/
+  utils/
+  types/
+  layouts/
+  routes/
+  styles/
+```
+
+## Code Quality
+- All components in TypeScript (`.tsx` / `.ts`)
+- Reuse components; no duplicate logic
+- shadcn/ui in `components/ui/`; compose, don't fork
+
+## shadcn/ui CLI
+- `components.json` aliases use `@/components/ui`
+- CLI may write to literal `@/` folder — move files into `src/` after `shadcn add`
+
+## Design System
+- Tokens: `src/styles/tokens.css` (CSS vars) + `src/constants/design-tokens.ts` (Tailwind class refs)
+- Typography utilities: `src/styles/typography.css` (`text-display`, `text-title-lg`, …)
+- UI components: `src/components/ui/` — shadcn/ui + Linkoo variants
+- Toast API: `import { toast } from '@/hooks/useToast'`
