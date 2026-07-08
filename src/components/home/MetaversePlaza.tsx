@@ -1,31 +1,43 @@
 import type { ReactNode } from 'react'
-import { MapPin, Users } from 'lucide-react'
+import { ChevronDown, MapPin, Users } from 'lucide-react'
 
 import { PlazaUserMarker } from '@/components/home/PlazaUserMarker'
+import { PlazaUserMenuPopover } from '@/components/home/PlazaUserMenuPopover'
 import { Badge } from '@/components/common/Badge'
 import type { PlazaUser } from '@/mocks/plaza.mock'
-import { mockPlazaUsers } from '@/mocks/plaza.mock'
+import type { PlazaServer } from '@/types/plaza.types'
 import { cn } from '@/utils/cn'
 
+const ACCENT_GRADIENT: Record<PlazaServer['accent'], string> = {
+  brand: 'from-brand/25 via-info/15 to-background',
+  info: 'from-info/25 via-brand/10 to-background',
+  success: 'from-success/20 via-info/10 to-background',
+  warning: 'from-warning/20 via-brand/10 to-background',
+}
+
 type MetaversePlazaProps = {
-  onlineCount?: number
-  users?: PlazaUser[]
+  plaza: PlazaServer
+  users: PlazaUser[]
   speechBubbles?: Record<string, string>
   className?: string
   children?: ReactNode
   onUserSelect?: (user: PlazaUser) => void
+  selectedUser?: PlazaUser | null
+  onUserMenuClose?: () => void
+  onOpenServerPicker?: () => void
 }
 
 export function MetaversePlaza({
-  onlineCount = 128,
-  users = mockPlazaUsers,
+  plaza,
+  users,
   speechBubbles = {},
   className,
   children,
   onUserSelect,
+  selectedUser = null,
+  onUserMenuClose,
+  onOpenServerPicker,
 }: MetaversePlazaProps) {
-  const inRoomCount = users.filter((user) => user.inRoom).length
-
   return (
     <div
       className={cn(
@@ -33,7 +45,12 @@ export function MetaversePlaza({
         className,
       )}
     >
-      <div className="absolute inset-0 bg-gradient-to-b from-brand/25 via-info/15 to-background" />
+      <div
+        className={cn(
+          'absolute inset-0 bg-gradient-to-b',
+          ACCENT_GRADIENT[plaza.accent],
+        )}
+      />
       <div
         aria-hidden
         className="absolute inset-0 opacity-50"
@@ -43,31 +60,26 @@ export function MetaversePlaza({
         }}
       />
 
-      <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-2 p-4">
-        <Badge variant="brand" size="md" className="gap-1.5 bg-surface-overlay/90 backdrop-blur-sm">
-          <MapPin className="size-3.5" aria-hidden />
-          Linkoo 광장
-        </Badge>
+      <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-2 p-4 pt-[calc(1rem+var(--header-height))]">
+        <button
+          type="button"
+          onClick={onOpenServerPicker}
+          className="inline-flex max-w-[58%] items-center gap-1.5 rounded-full border border-border/50 bg-surface-overlay/90 px-3 py-1.5 text-left shadow-elevation-xs backdrop-blur-sm transition-colors hover:bg-surface-overlay active:bg-muted/60"
+          aria-label="광장 서버 선택"
+        >
+          <MapPin className="size-3.5 shrink-0 text-brand" aria-hidden />
+          <span className="truncate text-body-sm font-semibold text-foreground">
+            {plaza.landmark} 광장
+          </span>
+          <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+        </button>
         <div className="flex gap-2">
-          {inRoomCount > 0 ? (
-            <Badge variant="success" size="md" className="gap-1.5 bg-surface-overlay/90 backdrop-blur-sm">
-              <Users className="size-3.5" aria-hidden />
-              {inRoomCount}명 대화 중
-            </Badge>
-          ) : null}
           <Badge variant="neutral" size="md" className="gap-1.5 bg-surface-overlay/90 backdrop-blur-sm">
             <Users className="size-3.5" aria-hidden />
-            {onlineCount}명 접속
+            {plaza.onlineCount}명 접속
           </Badge>
         </div>
       </div>
-
-      <div
-        aria-hidden
-        className="absolute left-1/2 bottom-[32%] h-32 w-48 -translate-x-1/2 rounded-full bg-brand/15 blur-3xl"
-      />
-      <div className="absolute inset-x-8 bottom-[26%] h-4 rounded-full bg-border/70" />
-      <div className="absolute inset-x-14 bottom-[22%] h-10 rounded-3xl bg-muted/50" />
 
       {users.map((user) => (
         <PlazaUserMarker
@@ -75,8 +87,13 @@ export function MetaversePlaza({
           user={user}
           speechBubble={speechBubbles[user.id]}
           onSelect={onUserSelect}
+          isSelected={selectedUser?.id === user.id}
         />
       ))}
+
+      {selectedUser && onUserMenuClose ? (
+        <PlazaUserMenuPopover user={selectedUser} onClose={onUserMenuClose} />
+      ) : null}
 
       {children}
     </div>

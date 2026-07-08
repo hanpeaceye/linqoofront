@@ -10,6 +10,7 @@ type PlazaUserMarkerProps = {
   user: PlazaUser
   speechBubble?: string
   onSelect?: (user: PlazaUser) => void
+  isSelected?: boolean
 }
 
 function SelfMarkerContent({
@@ -110,7 +111,12 @@ function OtherMarkerContent({
   )
 }
 
-export function PlazaUserMarker({ user, speechBubble, onSelect }: PlazaUserMarkerProps) {
+export function PlazaUserMarker({
+  user,
+  speechBubble,
+  onSelect,
+  isSelected = false,
+}: PlazaUserMarkerProps) {
   const isInteractive = !user.isSelf && Boolean(onSelect)
 
   const content = user.isSelf ? (
@@ -143,8 +149,12 @@ export function PlazaUserMarker({ user, speechBubble, onSelect }: PlazaUserMarke
     <button
       type="button"
       aria-label={`${user.name}${user.inRoom ? ', 대화방 참여 중' : ''} — 탭하여 메뉴 열기`}
+      aria-expanded={isSelected}
       onClick={() => onSelect?.(user)}
-      className="absolute z-[1] flex flex-col items-center gap-1 rounded-xl p-1 transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      className={cn(
+        'absolute flex flex-col items-center gap-1 rounded-xl p-1 transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+        isSelected ? 'z-[3] scale-105 ring-2 ring-brand/40 ring-offset-2 ring-offset-background' : 'z-[1]',
+      )}
       style={markerStyle}
     >
       {content}

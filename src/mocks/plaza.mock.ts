@@ -22,7 +22,7 @@ const PLAZA_USER_DM_MAP: Record<string, string> = {
   'user-4': 'dm-3',
 }
 
-function enrichPlazaUser(
+export function enrichPlazaUser(
   user: Omit<PlazaUser, 'friendStatus' | 'mutualFriendCount' | 'directChatId'>,
 ): PlazaUser {
   const relation = getFriendRelationForUser(user.id)
@@ -42,8 +42,19 @@ function enrichPlazaUser(
   }
 }
 
+export function getSelfPlazaUser(x = '50%', y = '42%') {
+  return {
+    id: 'user-1',
+    name: '민지',
+    x,
+    y,
+    inRoom: false,
+    isSelf: true,
+  } as const
+}
+
 const rawPlazaUsers = [
-  { id: 'user-1', name: '민지', x: '50%', y: '42%', inRoom: false, isSelf: true },
+  getSelfPlazaUser(),
   {
     id: 'user-2',
     name: '준호',

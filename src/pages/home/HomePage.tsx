@@ -1,11 +1,11 @@
-import { useState } from 'react'
-import { DoorOpen, MessageSquarePlus, Sparkles } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { DoorOpen, Sparkles } from 'lucide-react'
 
 import { MetaversePlaza } from '@/components/home/MetaversePlaza'
 import { NearbyRoomsPanel } from '@/components/home/NearbyRoomsPanel'
-import { PlazaActionButton } from '@/components/home/PlazaActionButton'
+import { PlazaRoomFabGroup } from '@/components/home/PlazaRoomFabGroup'
 import { PlazaChatBar, PlazaChatPanel } from '@/components/home/PlazaChatPanel'
-import { PlazaUserMenuSheet } from '@/components/home/PlazaUserMenuSheet'
+import { PlazaServerPicker } from '@/components/home/PlazaServerPicker'
 import {
   BottomSheet,
   BottomSheetContent,
@@ -16,24 +16,48 @@ import {
   Button,
 } from '@/components/common'
 import type { PlazaUser } from '@/mocks/plaza.mock'
-import { mockPlazaChatMessages } from '@/mocks/plaza-chat.mock'
+import {
+  getPlazaServerById,
+  getPlazaUsersByServerId,
+} from '@/mocks/plaza-servers.mock'
+import { getPlazaChatMessagesByServerId } from '@/mocks/plaza-chat.mock'
 import { CURRENT_USER_ID } from '@/mocks/users.mock'
 import { usePlazaSpeechBubbles } from '@/hooks/home/usePlazaSpeechBubbles'
+import { usePlazaStore } from '@/store/home/plaza.store'
 import { toast } from '@/components/common/Toast'
 
 export function HomePage() {
   const [chatOpen, setChatOpen] = useState(false)
   const [roomsOpen, setRoomsOpen] = useState(false)
   const [createOpen, setCreateOpen] = useState(false)
+  const [serverPickerOpen, setServerPickerOpen] = useState(false)
   const [selectedUser, setSelectedUser] = useState<PlazaUser | null>(null)
-  const [userMenuOpen, setUserMenuOpen] = useState(false)
-  const [messages, setMessages] = useState(mockPlazaChatMessages)
   const [draft, setDraft] = useState('')
+  const { selectedPlazaId, setSelectedPlazaId } = usePlazaStore()
   const { speechBubbles, showSpeechBubble } = usePlazaSpeechBubbles()
 
+  const currentPlaza = useMemo(
+    () => getPlazaServerById(selectedPlazaId) ?? getPlazaServerById('plaza-gangnam')!,
+    [selectedPlazaId],
+  )
+  const plazaUsers = useMemo(
+    () => getPlazaUsersByServerId(selectedPlazaId),
+    [selectedPlazaId],
+  )
+  const [messages, setMessages] = useState(() =>
+    getPlazaChatMessagesByServerId(selectedPlazaId),
+  )
+
   const handleUserSelect = (user: PlazaUser) => {
-    setSelectedUser(user)
-    setUserMenuOpen(true)
+    setSelectedUser((prev) => (prev?.id === user.id ? null : user))
+  }
+
+  const handlePlazaChange = (plazaId: string) => {
+    if (plazaId === selectedPlazaId) return
+
+    setSelectedPlazaId(plazaId)
+    setSelectedUser(null)
+    setMessages(getPlazaChatMessagesByServerId(plazaId))
   }
 
   const handleSendMessage = () => {
@@ -61,25 +85,21 @@ export function HomePage() {
     >
       <div className="relative min-h-0 flex-1">
         <MetaversePlaza
-          onlineCount={128}
+          plaza={currentPlaza}
+          users={plazaUsers}
           speechBubbles={speechBubbles}
           onUserSelect={handleUserSelect}
+          selectedUser={selectedUser}
+          onUserMenuClose={() => setSelectedUser(null)}
+          onOpenServerPicker={() => setServerPickerOpen(true)}
           className="absolute inset-0"
         >
-          <div className="absolute right-4 bottom-4 z-20 flex flex-col items-end gap-3">
-            <PlazaActionButton
-              icon={<DoorOpen className="size-5" aria-hidden />}
-              label="근처 채팅방"
-              variant="secondary"
-              onClick={() => setRoomsOpen(true)}
-            />
-            <PlazaActionButton
-              icon={<MessageSquarePlus className="size-5" aria-hidden />}
-              label="채팅방 만들기"
-              variant="outline"
-              onClick={() => setCreateOpen(true)}
-            />
-          </div>
+          <PlazaRoomFabGroup
+            activeRoomCount={currentPlaza.activeRoomCount}
+            onOpenRooms={() => setRoomsOpen(true)}
+            onCreateRoom={() => setCreateOpen(true)}
+            className="absolute right-4 bottom-4 z-20"
+          />
         </MetaversePlaza>
       </div>
 
@@ -91,16 +111,17 @@ export function HomePage() {
         onExpandChat={() => setChatOpen(true)}
       />
 
-      <PlazaUserMenuSheet
-        user={selectedUser}
-        open={userMenuOpen}
-        onOpenChange={setUserMenuOpen}
+      <PlazaServerPicker
+        open={serverPickerOpen}
+        onOpenChange={setServerPickerOpen}
+        selectedPlazaId={selectedPlazaId}
+        onSelect={handlePlazaChange}
       />
 
       <BottomSheet open={chatOpen} onOpenChange={setChatOpen}>
         <BottomSheetContent className="max-h-[75dvh]">
           <BottomSheetHeader>
-            <BottomSheetTitle>광장 채팅</BottomSheetTitle>
+            <BottomSheetTitle>{currentPlaza.landmark} 광장 채팅</BottomSheetTitle>
             <BottomSheetDescription>실시간 대화 UI 예시</BottomSheetDescription>
           </BottomSheetHeader>
           <PlazaChatPanel
@@ -116,7 +137,9 @@ export function HomePage() {
         <BottomSheetContent className="max-h-[70dvh]">
           <BottomSheetHeader>
             <BottomSheetTitle>근처 채팅방</BottomSheetTitle>
-            <BottomSheetDescription>광장 주변에서 활동 중인 채팅방</BottomSheetDescription>
+            <BottomSheetDescription>
+              {currentPlaza.landmark} 광장 주변에서 활동 중인 채팅방
+            </BottomSheetDescription>
           </BottomSheetHeader>
           <NearbyRoomsPanel onRoomClick={() => setRoomsOpen(false)} />
         </BottomSheetContent>
