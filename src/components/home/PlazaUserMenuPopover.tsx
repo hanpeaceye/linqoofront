@@ -52,14 +52,12 @@ function MenuItem({ icon: Icon, label, onClick, disabled = false, tone = 'defaul
 }
 
 function getMenuPosition(user: PlazaUser) {
-  const x = Number.parseFloat(user.x)
-  const y = Number.parseFloat(user.y)
-  const placeLeft = x > 58
-  const placeAbove = y > 68
+  const placeLeft = user.x > 58
+  const placeAbove = user.y > 68
 
   return {
-    left: user.x,
-    top: user.y,
+    left: `${user.x}%`,
+    top: `${user.y}%`,
     transform: placeLeft
       ? placeAbove
         ? 'translate(calc(-100% - 14px), calc(-100% - 14px))'

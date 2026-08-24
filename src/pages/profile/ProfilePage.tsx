@@ -1,22 +1,23 @@
 import { Link } from 'react-router-dom'
-import { ChevronRight, Settings, UserCircle, Users } from 'lucide-react'
+import { Bell, Settings, UserCircle, Users } from 'lucide-react'
 
 import { Avatar } from '@/components/common/Avatar'
-import { Button } from '@/components/common/Button'
+import { Badge } from '@/components/common/Badge'
+import { buttonVariants } from '@/components/common/Button'
 import { PageLoading } from '@/components/common/Loading'
-import { ProfileCard } from '@/components/common/ProfileCard'
+import { MenuList, MenuRow } from '@/components/common/MenuList'
+import { SectionHeader } from '@/components/common/SectionHeader'
+import { StatRow } from '@/components/common/StatRow'
 import { EmptyState } from '@/components/ui/empty-state'
+import { findPreset } from '@/constants/auth'
 import { ROUTES } from '@/constants/routes'
+import { useSession } from '@/hooks/auth/useSession'
 import { useCurrentUserProfileQuery } from '@/hooks/users/useCurrentUserQuery'
-
-const MENU_ITEMS = [
-  { label: '아바타 설정', href: ROUTES.avatar, icon: UserCircle },
-  { label: '친구', href: ROUTES.friends, icon: Users },
-  { label: '설정', href: ROUTES.settings, icon: Settings },
-] as const
+import { cn } from '@/utils/cn'
 
 export function ProfilePage() {
   const { data: profile, isLoading, isError } = useCurrentUserProfileQuery()
+  const { user } = useSession()
 
   if (isLoading) {
     return <PageLoading label="프로필을 불러오는 중..." />
@@ -31,34 +32,60 @@ export function ProfilePage() {
     )
   }
 
-  return (
-    <section className="space-y-4 px-page-x py-page-y">
-      <ProfileCard profile={profile} compact />
+  // 가입할 때 정한 닉네임·아바타가 있으면 그쪽을 우선 보여준다.
+  const displayName = user?.nickname ?? profile.name
+  const avatarUrl = findPreset(user?.avatarPreset)?.imageUrl ?? profile.avatarUrl
 
-      <div className="flex items-center gap-3 rounded-xl border border-border/70 bg-card p-4">
-        <Avatar name={profile.name} src={profile.avatarUrl} size="lg" ring="brand" />
+  return (
+    <section className="space-y-6 px-page-x py-page-y">
+      <header className="flex items-start gap-4">
+        <Avatar name={displayName} src={avatarUrl} size="xl" ring="brand" />
         <div className="min-w-0 flex-1">
-          <p className="text-body-md font-semibold text-foreground">{profile.name}</p>
+          <div className="flex items-center gap-2">
+            <h1 className="truncate text-title-lg text-foreground">{displayName}</h1>
+            {profile.isVerified ? (
+              <Badge variant="info" size="sm">
+                Verified
+              </Badge>
+            ) : null}
+          </div>
           <p className="text-body-sm text-muted-foreground">@{profile.handle}</p>
+          {profile.bio ? (
+            <p className="mt-2 line-clamp-2 text-body-sm text-foreground/90">{profile.bio}</p>
+          ) : null}
         </div>
-        <Button variant="outline" size="sm" render={<Link to={ROUTES.avatar} />}>
-          편집
-        </Button>
+      </header>
+
+      <Link
+        to={ROUTES.avatar}
+        className={cn(buttonVariants({ variant: 'outline' }), 'w-full')}
+      >
+        프로필 편집
+      </Link>
+
+      <StatRow
+        items={[
+          { label: '게시물', value: profile.postCount ?? 0 },
+          { label: '팔로워', value: profile.followerCount ?? 0 },
+          { label: '팔로잉', value: profile.followingCount ?? 0 },
+        ]}
+      />
+
+      <div className="space-y-2">
+        <SectionHeader title="내 활동" />
+        <MenuList aria-label="내 활동">
+          <MenuRow label="아바타 설정" icon={UserCircle} to={ROUTES.avatar} />
+          <MenuRow label="친구" icon={Users} to={ROUTES.friends} />
+          <MenuRow label="알림" icon={Bell} to={ROUTES.notifications} />
+        </MenuList>
       </div>
 
-      <nav aria-label="프로필 메뉴" className="overflow-hidden rounded-xl border border-border/70">
-        {MENU_ITEMS.map(({ label, href, icon: Icon }) => (
-          <Link
-            key={href}
-            to={href}
-            className="flex items-center gap-3 border-b border-border/60 px-4 py-3 last:border-b-0 hover:bg-muted/40"
-          >
-            <Icon className="size-5 text-muted-foreground" aria-hidden />
-            <span className="flex-1 text-body-md text-foreground">{label}</span>
-            <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
-          </Link>
-        ))}
-      </nav>
+      <div className="space-y-2">
+        <SectionHeader title="앱" />
+        <MenuList aria-label="앱 설정">
+          <MenuRow label="설정" icon={Settings} to={ROUTES.settings} />
+        </MenuList>
+      </div>
     </section>
   )
 }

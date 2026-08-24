@@ -38,15 +38,15 @@ export function FeedCard({ post, index }: FeedCardProps) {
             size="sm"
           />
           <div className="space-y-0.5">
-            <CardTitle className="text-sm">{post.author.name}</CardTitle>
-            <p className="text-xs text-muted-foreground">
+            <CardTitle className="text-body-md">{post.author.name}</CardTitle>
+            <p className="text-body-sm text-muted-foreground">
               @{post.author.handle} · {formatRelativeTime(post.createdAt)}
             </p>
           </div>
         </CardHeader>
 
         <CardContent className="space-y-3">
-          <p className="text-sm leading-relaxed text-foreground">{post.content}</p>
+          <p className="text-body-md leading-relaxed text-foreground">{post.content}</p>
           {post.imageUrl ? (
             <img
               src={post.imageUrl}
@@ -57,7 +57,7 @@ export function FeedCard({ post, index }: FeedCardProps) {
           ) : null}
         </CardContent>
 
-        <CardFooter className="gap-2 border-t-0 bg-transparent">
+        <CardFooter className="gap-1 border-t-0 bg-transparent">
           <Button
             type="button"
             variant={isLiked ? 'secondary' : 'ghost'}

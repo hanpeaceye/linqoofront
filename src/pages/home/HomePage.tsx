@@ -1,106 +1,158 @@
 import { useMemo, useState } from 'react'
-import { DoorOpen, Sparkles } from 'lucide-react'
 
-import { MetaversePlaza } from '@/components/home/MetaversePlaza'
-import { NearbyRoomsPanel } from '@/components/home/NearbyRoomsPanel'
-import { PlazaRoomFabGroup } from '@/components/home/PlazaRoomFabGroup'
-import { PlazaChatBar, PlazaChatPanel } from '@/components/home/PlazaChatPanel'
-import { PlazaServerPicker } from '@/components/home/PlazaServerPicker'
-import {
-  BottomSheet,
-  BottomSheetContent,
-  BottomSheetDescription,
-  BottomSheetFooter,
-  BottomSheetHeader,
-  BottomSheetTitle,
-  Button,
-} from '@/components/common'
-import type { PlazaUser } from '@/mocks/plaza.mock'
-import {
-  getPlazaServerById,
-  getPlazaUsersByServerId,
-} from '@/mocks/plaza-servers.mock'
-import { getPlazaChatMessagesByServerId } from '@/mocks/plaza-chat.mock'
-import { CURRENT_USER_ID } from '@/mocks/users.mock'
-import { usePlazaSpeechBubbles } from '@/hooks/home/usePlazaSpeechBubbles'
-import { usePlazaStore } from '@/store/home/plaza.store'
+import { FloorPicker } from '@/components/home/FloorPicker'
+import { PlazaChatBar } from '@/components/home/PlazaChatPanel'
+import { PlazaHud } from '@/components/home/PlazaHud'
+import { PlazaMenuFab } from '@/components/home/PlazaMenuFab'
+import { PlazaNpcMarker } from '@/components/home/PlazaNpcMarker'
+import { PlazaSelfMarker } from '@/components/home/PlazaSelfMarker'
+import { PlazaStage, StageObject } from '@/components/home/PlazaStage'
+import { PlazaTableListSheet, PlazaTableSheet } from '@/components/home/PlazaTableSheet'
+import { PlazaTableMarker } from '@/components/home/PlazaTableMarker'
+import { PlazaUserMarker } from '@/components/home/PlazaUserMarker'
+import { PlazaUserMenuPopover } from '@/components/home/PlazaUserMenuPopover'
+import { FloatingNavBar } from '@/components/common/FloatingNavBar'
 import { toast } from '@/components/common/Toast'
+import { BOTTOM_NAV_ITEMS } from '@/constants/navigation'
+import { usePlazaSpeechBubbles } from '@/hooks/home/usePlazaSpeechBubbles'
+import { getPlazaChatMessagesByFloorId } from '@/mocks/plaza-chat.mock'
+import { getFloorById, getNpcsByFloor, getTablesByFloor } from '@/mocks/plaza-floors.mock'
+import { getPlazaUsersByFloorId, type PlazaUser } from '@/mocks/plaza.mock'
+import { CURRENT_USER_ID } from '@/mocks/users.mock'
+import { usePlazaStore } from '@/store/home/plaza.store'
+import type { PlazaNpc, PlazaTable } from '@/types/plaza.types'
 
 export function HomePage() {
-  const [chatOpen, setChatOpen] = useState(false)
-  const [roomsOpen, setRoomsOpen] = useState(false)
-  const [createOpen, setCreateOpen] = useState(false)
-  const [serverPickerOpen, setServerPickerOpen] = useState(false)
-  const [selectedUser, setSelectedUser] = useState<PlazaUser | null>(null)
-  const [draft, setDraft] = useState('')
-  const { selectedPlazaId, setSelectedPlazaId } = usePlazaStore()
+  const { floorId, selfPosition, points, setFloor, moveTo } = usePlazaStore()
   const { speechBubbles, showSpeechBubble } = usePlazaSpeechBubbles()
 
-  const currentPlaza = useMemo(
-    () => getPlazaServerById(selectedPlazaId) ?? getPlazaServerById('plaza-gangnam')!,
-    [selectedPlazaId],
-  )
-  const plazaUsers = useMemo(
-    () => getPlazaUsersByServerId(selectedPlazaId),
-    [selectedPlazaId],
-  )
-  const [messages, setMessages] = useState(() =>
-    getPlazaChatMessagesByServerId(selectedPlazaId),
-  )
+  const [floorPickerOpen, setFloorPickerOpen] = useState(false)
+  const [tableListOpen, setTableListOpen] = useState(false)
+  const [selectedTable, setSelectedTable] = useState<PlazaTable | null>(null)
+  const [selectedUser, setSelectedUser] = useState<PlazaUser | null>(null)
+  const [navOpen, setNavOpen] = useState(false)
+  const [menuHighlight, setMenuHighlight] = useState(false)
+  const [draft, setDraft] = useState('')
 
-  const handleUserSelect = (user: PlazaUser) => {
-    setSelectedUser((prev) => (prev?.id === user.id ? null : user))
-  }
+  const floor = useMemo(() => getFloorById(floorId), [floorId])
+  const tables = useMemo(() => getTablesByFloor(floorId), [floorId])
+  const npcs = useMemo(() => getNpcsByFloor(floorId), [floorId])
+  const users = useMemo(() => getPlazaUsersByFloorId(floorId), [floorId])
 
-  const handlePlazaChange = (plazaId: string) => {
-    if (plazaId === selectedPlazaId) return
+  const [messages, setMessages] = useState(() => getPlazaChatMessagesByFloorId(floorId))
 
-    setSelectedPlazaId(plazaId)
+  function handleFloorChange(nextFloorId: typeof floorId) {
+    if (nextFloorId === floorId) return
+    setFloor(nextFloorId)
     setSelectedUser(null)
-    setMessages(getPlazaChatMessagesByServerId(plazaId))
+    setSelectedTable(null)
+    setMessages(getPlazaChatMessagesByFloorId(nextFloorId))
   }
 
-  const handleSendMessage = () => {
+  function handleSendMessage() {
     const trimmed = draft.trim()
     if (!trimmed) return
 
     setMessages((prev) => [
       ...prev,
-      {
-        id: `local-${Date.now()}`,
-        userId: CURRENT_USER_ID,
-        name: '민지',
-        message: trimmed,
-        time: '방금',
-      },
+      { id: `local-${Date.now()}`, userId: CURRENT_USER_ID, name: '민지', message: trimmed, time: '방금' },
     ])
     showSpeechBubble(CURRENT_USER_ID, trimmed)
     setDraft('')
   }
 
+  function handleNpcSelect(npc: PlazaNpc) {
+    if (npc.line) showSpeechBubble(npc.id, npc.line)
+  }
+
+  function handleEnterTable(table: PlazaTable) {
+    setSelectedTable(null)
+    setTableListOpen(false)
+    moveTo({ x: table.x, y: table.y })
+    toast.info(`${table.game} 테이블`, `${table.label} 입장 — 그룹방 UI는 연결 예정입니다.`)
+  }
+
   return (
     <section
-      aria-label="메타버스 광장"
-      className="flex h-[calc(100dvh-var(--nav-height))] w-full flex-col"
+      aria-label={`${floor.name} 광장`}
+      className="flex h-dvh w-full flex-col"
     >
       <div className="relative min-h-0 flex-1">
-        <MetaversePlaza
-          plaza={currentPlaza}
-          users={plazaUsers}
-          speechBubbles={speechBubbles}
-          onUserSelect={handleUserSelect}
-          selectedUser={selectedUser}
-          onUserMenuClose={() => setSelectedUser(null)}
-          onOpenServerPicker={() => setServerPickerOpen(true)}
+        <PlazaStage
+          floor={floor}
+          self={selfPosition}
+          onMove={(position) => {
+            setSelectedUser(null)
+            moveTo(position)
+          }}
           className="absolute inset-0"
+          overlay={
+            <>
+              <PlazaHud
+                floor={floor}
+                points={points}
+                onOpenFloorPicker={() => setFloorPickerOpen(true)}
+              />
+              <PlazaMenuFab
+                tableCount={tables.length}
+                onOpenTables={() => setTableListOpen(true)}
+                onCreateTable={() =>
+                  toast.info('방 만들기', '빈 테이블로 이동해 방을 여는 흐름으로 연결됩니다.')
+                }
+                className="absolute right-4 bottom-4 z-40"
+              />
+              {/* 트리거는 채팅바 안에 있다 — 광장 하단에 떠 있는 요소를 늘리지 않기 위해 */}
+              <FloatingNavBar
+                items={BOTTOM_NAV_ITEMS}
+                position="absolute"
+                showTrigger={false}
+                open={navOpen}
+                onOpenChange={setNavOpen}
+                onCollapsed={() => {
+                  setMenuHighlight(true)
+                  window.setTimeout(() => setMenuHighlight(false), 1400)
+                }}
+              />
+            </>
+          }
         >
-          <PlazaRoomFabGroup
-            activeRoomCount={currentPlaza.activeRoomCount}
-            onOpenRooms={() => setRoomsOpen(true)}
-            onCreateRoom={() => setCreateOpen(true)}
-            className="absolute right-4 bottom-4 z-20"
+          {npcs.map((npc) => (
+            <StageObject key={npc.id} x={npc.x} y={npc.y}>
+              <PlazaNpcMarker
+                npc={npc}
+                speechBubble={speechBubbles[npc.id]}
+                onSelect={handleNpcSelect}
+              />
+            </StageObject>
+          ))}
+
+          {tables.map((table) => (
+            <StageObject key={table.id} x={table.x} y={table.y}>
+              <PlazaTableMarker table={table} onSelect={setSelectedTable} />
+            </StageObject>
+          ))}
+
+          {users.map((user) => (
+            <StageObject key={user.id} x={user.x} y={user.y}>
+              <PlazaUserMarker
+                user={user}
+                speechBubble={speechBubbles[user.id]}
+                onSelect={(next) => setSelectedUser((prev) => (prev?.id === next.id ? null : next))}
+                isSelected={selectedUser?.id === user.id}
+              />
+            </StageObject>
+          ))}
+
+          <PlazaSelfMarker
+            name="민지"
+            position={selfPosition}
+            speechBubble={speechBubbles[CURRENT_USER_ID]}
           />
-        </MetaversePlaza>
+
+          {selectedUser ? (
+            <PlazaUserMenuPopover user={selectedUser} onClose={() => setSelectedUser(null)} />
+          ) : null}
+        </PlazaStage>
       </div>
 
       <PlazaChatBar
@@ -108,78 +160,31 @@ export function HomePage() {
         message={draft}
         onMessageChange={setDraft}
         onSend={handleSendMessage}
-        onExpandChat={() => setChatOpen(true)}
+        onOpenMenu={() => setNavOpen(true)}
+        menuHighlight={menuHighlight}
       />
 
-      <PlazaServerPicker
-        open={serverPickerOpen}
-        onOpenChange={setServerPickerOpen}
-        selectedPlazaId={selectedPlazaId}
-        onSelect={handlePlazaChange}
+      <FloorPicker
+        open={floorPickerOpen}
+        onOpenChange={setFloorPickerOpen}
+        currentFloorId={floorId}
+        onSelect={handleFloorChange}
       />
 
-      <BottomSheet open={chatOpen} onOpenChange={setChatOpen}>
-        <BottomSheetContent className="max-h-[75dvh]">
-          <BottomSheetHeader>
-            <BottomSheetTitle>{currentPlaza.landmark} 광장 채팅</BottomSheetTitle>
-            <BottomSheetDescription>실시간 대화 UI 예시</BottomSheetDescription>
-          </BottomSheetHeader>
-          <PlazaChatPanel
-            messages={messages}
-            message={draft}
-            onMessageChange={setDraft}
-            onSend={handleSendMessage}
-          />
-        </BottomSheetContent>
-      </BottomSheet>
+      <PlazaTableListSheet
+        open={tableListOpen}
+        onOpenChange={setTableListOpen}
+        floorName={floor.name}
+        tables={tables}
+        onSelect={setSelectedTable}
+      />
 
-      <BottomSheet open={roomsOpen} onOpenChange={setRoomsOpen}>
-        <BottomSheetContent className="max-h-[70dvh]">
-          <BottomSheetHeader>
-            <BottomSheetTitle>근처 채팅방</BottomSheetTitle>
-            <BottomSheetDescription>
-              {currentPlaza.landmark} 광장 주변에서 활동 중인 채팅방
-            </BottomSheetDescription>
-          </BottomSheetHeader>
-          <NearbyRoomsPanel onRoomClick={() => setRoomsOpen(false)} />
-        </BottomSheetContent>
-      </BottomSheet>
+      <PlazaTableSheet
+        table={selectedTable}
+        onOpenChange={(open) => !open && setSelectedTable(null)}
+        onEnter={handleEnterTable}
+      />
 
-      <BottomSheet open={createOpen} onOpenChange={setCreateOpen}>
-        <BottomSheetContent>
-          <BottomSheetHeader>
-            <BottomSheetTitle>채팅방 만들기</BottomSheetTitle>
-            <BottomSheetDescription>
-              새 채팅방을 만들어 친구들을 초대하세요. (UI 예시)
-            </BottomSheetDescription>
-          </BottomSheetHeader>
-          <div className="space-y-4">
-            <div className="flex items-center gap-3 rounded-xl bg-muted/40 p-4">
-              <DoorOpen className="size-8 text-brand" aria-hidden />
-              <div>
-                <p className="text-body-md font-medium text-foreground">나만의 공간</p>
-                <p className="text-body-sm text-muted-foreground">공개 / 비공개, 최대 20명</p>
-              </div>
-            </div>
-            <p className="text-body-sm text-muted-foreground">
-              방 이름, 태그, 썸네일 설정은 API 연결 후 제공됩니다.
-            </p>
-          </div>
-          <BottomSheetFooter>
-            <Button
-              variant="brand"
-              fullWidth
-              onClick={() => {
-                toast.success('채팅방 만들기', '실제 생성 기능은 추후 연결됩니다.')
-                setCreateOpen(false)
-              }}
-            >
-              <Sparkles className="size-4" aria-hidden />
-              채팅방 만들기
-            </Button>
-          </BottomSheetFooter>
-        </BottomSheetContent>
-      </BottomSheet>
     </section>
   )
 }

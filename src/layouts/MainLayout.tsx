@@ -2,9 +2,9 @@ import { Outlet, useLocation } from 'react-router-dom'
 import { Link } from 'react-router-dom'
 import { Bell, Settings } from 'lucide-react'
 
-import { BottomNavigation } from '@/components/common/BottomNavigation'
+import { FloatingNavBar } from '@/components/common/FloatingNavBar'
 import { Header } from '@/components/common/Header'
-import { Button } from '@/components/common/Button'
+import { buttonVariants } from '@/components/common/Button'
 import { BOTTOM_NAV_ITEMS } from '@/constants/navigation'
 import { ROUTES } from '@/constants/routes'
 import { cn } from '@/utils/cn'
@@ -22,22 +22,21 @@ export function MainLayout() {
         className={isMetaverseHome ? 'absolute inset-x-0 top-0 z-30 bg-transparent' : undefined}
         rightSlot={
           <>
-            <Button
-              variant="ghost"
-              size="icon-sm"
+            {/* 이동이 목적이므로 button 이 아니라 link 로 둔다 (앵커 시맨틱 유지) */}
+            <Link
+              to={ROUTES.notifications}
               aria-label="알림"
-              render={<Link to={ROUTES.notifications} />}
+              className={cn(buttonVariants({ variant: 'ghost', size: 'icon-sm' }))}
             >
               <Bell className="size-5" aria-hidden />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon-sm"
+            </Link>
+            <Link
+              to={ROUTES.settings}
               aria-label="설정"
-              render={<Link to={ROUTES.settings} />}
+              className={cn(buttonVariants({ variant: 'ghost', size: 'icon-sm' }))}
             >
               <Settings className="size-5" aria-hidden />
-            </Button>
+            </Link>
           </>
         }
       />
@@ -45,12 +44,13 @@ export function MainLayout() {
         className={cn(
           isMetaverseHome
             ? 'relative overflow-hidden'
-            : 'overflow-y-auto pb-[var(--nav-height)]',
+            : 'overflow-y-auto pb-[calc(var(--nav-height)+1rem)]',
         )}
       >
         <Outlet />
       </main>
-      <BottomNavigation items={BOTTOM_NAV_ITEMS} />
+      {/* 광장은 하단에 채팅바가 있어 HomePage 안에서 직접(absolute) 띄운다 */}
+      {isMetaverseHome ? null : <FloatingNavBar items={BOTTOM_NAV_ITEMS} defaultOpen />}
     </div>
   )
 }

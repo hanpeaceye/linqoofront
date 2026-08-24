@@ -1,3 +1,5 @@
+import { Newspaper } from 'lucide-react'
+
 import { EmptyState } from '@/components/ui/empty-state'
 import { PageLoading } from '@/components/common/Loading'
 
@@ -15,6 +17,7 @@ export function FeedPage() {
   if (isError) {
     return (
       <EmptyState
+        icon={Newspaper}
         title="피드를 불러오지 못했습니다"
         description="잠시 후 다시 시도해 주세요."
       />
@@ -23,10 +26,15 @@ export function FeedPage() {
 
   if (!data?.length) {
     return (
-      <EmptyState
-        title="아직 게시물이 없습니다"
-        description="첫 게시물을 작성해 보세요."
-      />
+      <>
+        <FeedComposer />
+        <EmptyState
+          icon={Newspaper}
+          className="min-h-[32dvh]"
+          title="아직 게시물이 없습니다"
+          description="첫 게시물을 작성해 보세요."
+        />
+      </>
     )
   }
 

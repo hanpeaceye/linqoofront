@@ -1,8 +1,9 @@
 import type { ComponentProps, ReactNode } from 'react'
 import { ArrowLeft } from 'lucide-react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 
 import { Button } from '@/components/common/Button'
+import { useGoBack } from '@/hooks/useGoBack'
 import { cn } from '@/utils/cn'
 
 type HeaderProps = ComponentProps<'header'> & {
@@ -31,14 +32,14 @@ function Header({
   children,
   ...props
 }: HeaderProps) {
-  const navigate = useNavigate()
+  const goBack = useGoBack()
 
   const handleBack = () => {
     if (onBack) {
       onBack()
       return
     }
-    navigate(-1)
+    goBack()
   }
 
   return (

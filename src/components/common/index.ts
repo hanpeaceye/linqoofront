@@ -34,6 +34,17 @@ export type { ButtonProps } from './Button'
 export { FloatingButton, floatingButtonVariants } from './FloatingButton'
 export type { FloatingButtonProps } from './FloatingButton'
 
+export { HintBubble } from './HintBubble'
+
+export { MenuList, MenuRow } from './MenuList'
+
+export { SectionHeader } from './SectionHeader'
+
+export { StatRow } from './StatRow'
+export type { StatItem } from './StatRow'
+
+export { FloatingNavBar } from './FloatingNavBar'
+
 export { Header } from './Header'
 export type { HeaderProps } from './Header'
 

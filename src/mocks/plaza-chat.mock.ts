@@ -30,9 +30,9 @@ export const mockPlazaChatMessages: PlazaChatMessage[] = [
   },
 ]
 
-const plazaChatByServer: Record<string, PlazaChatMessage[]> = {
-  'plaza-gangnam': mockPlazaChatMessages,
-  'plaza-hongdae': [
+const plazaChatByFloor: Record<string, PlazaChatMessage[]> = {
+  'f2': mockPlazaChatMessages,
+  'f1': [
     {
       id: 'h1',
       userId: 'user-6',
@@ -48,7 +48,7 @@ const plazaChatByServer: Record<string, PlazaChatMessage[]> = {
       time: '2분 전',
     },
   ],
-  'plaza-seongsu': [
+  'f3': [
     {
       id: 's1',
       userId: 'user-9',
@@ -57,7 +57,7 @@ const plazaChatByServer: Record<string, PlazaChatMessage[]> = {
       time: '3분 전',
     },
   ],
-  'plaza-seoulforest': [
+  'rooftop': [
     {
       id: 'f1',
       userId: 'user-11',
@@ -66,7 +66,7 @@ const plazaChatByServer: Record<string, PlazaChatMessage[]> = {
       time: '5분 전',
     },
   ],
-  'plaza-haeundae': [
+  'b1': [
     {
       id: 'b1',
       userId: 'user-13',
@@ -84,8 +84,8 @@ const plazaChatByServer: Record<string, PlazaChatMessage[]> = {
   ],
 }
 
-export function getPlazaChatMessagesByServerId(serverId: string) {
-  return plazaChatByServer[serverId] ?? mockPlazaChatMessages
+export function getPlazaChatMessagesByFloorId(floorId: string) {
+  return plazaChatByFloor[floorId] ?? mockPlazaChatMessages
 }
 
 export const PLAZA_SPEECH_BUBBLE_DURATION_MS = 6000

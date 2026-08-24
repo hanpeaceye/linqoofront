@@ -1,43 +1,57 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-import {
-  DirectChatCard,
-  RoomCard,
-  RoomCardSkeleton,
-  SearchBar,
-} from '@/components/common'
+import { DirectChatListItem } from '@/components/rooms/DirectChatListItem'
+import { JoinedGroupRoomCard } from '@/components/rooms/JoinedGroupRoomCard'
+import { MessageCircle, MessagesSquare } from 'lucide-react'
+
+import { RoomCardSkeleton, SearchBar, SectionHeader } from '@/components/common'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ROUTES } from '@/constants/routes'
 import { useRoomListQuery } from '@/hooks/rooms/useRoomListQuery'
-import type { RoomChatType } from '@/types/room.types'
-import { cn } from '@/utils/cn'
+import { useRoomStore } from '@/store/rooms/room.store'
+import type { Room } from '@/types/room.types'
 
-const CHAT_TABS: { key: RoomChatType; label: string }[] = [
-  { key: 'direct', label: '1:1 채팅' },
-  { key: 'group', label: '그룹 채팅' },
-]
+function sortByRecent(rooms: Room[]) {
+  return [...rooms].sort((a, b) => {
+    const aTime = a.lastMessageAt ? new Date(a.lastMessageAt).getTime() : 0
+    const bTime = b.lastMessageAt ? new Date(b.lastMessageAt).getTime() : 0
+    return bTime - aTime
+  })
+}
+
+function matchesQuery(room: Room, query: string) {
+  const keyword = query.trim().toLowerCase()
+  if (!keyword) return true
+
+  return (
+    room.title.toLowerCase().includes(keyword) ||
+    room.lastMessage?.toLowerCase().includes(keyword)
+  )
+}
 
 export function RoomListPage() {
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
-  const [activeTab, setActiveTab] = useState<RoomChatType>('direct')
+  const { joinedGroupRoomId } = useRoomStore()
   const { data, isLoading, isError } = useRoomListQuery()
 
-  const filteredChats = data?.filter(
-    (room) =>
-      room.chatType === activeTab &&
-      room.title.toLowerCase().includes(query.toLowerCase()),
+  const joinedGroupRoom = useMemo(
+    () => data?.find((room) => room.id === joinedGroupRoomId && room.chatType === 'group'),
+    [data, joinedGroupRoomId],
   )
+
+  const directChats = useMemo(() => {
+    const rooms = data ?? []
+    return sortByRecent(
+      rooms.filter((room) => room.chatType === 'direct' && matchesQuery(room, query)),
+    )
+  }, [data, query])
 
   if (isLoading) {
     return (
       <section className="space-y-3 px-page-x py-page-y">
-        <div className="flex gap-1 rounded-xl bg-muted p-1">
-          {CHAT_TABS.map((tab) => (
-            <div key={tab.key} className="h-10 flex-1 animate-pulse rounded-lg bg-background/60" />
-          ))}
-        </div>
+        <div className="h-36 animate-pulse rounded-2xl bg-muted" />
         <div className="h-input w-full animate-pulse rounded-full bg-muted" />
         {Array.from({ length: 3 }).map((_, index) => (
           <RoomCardSkeleton key={index} />
@@ -49,6 +63,7 @@ export function RoomListPage() {
   if (isError) {
     return (
       <EmptyState
+        icon={MessagesSquare}
         title="채팅방 목록을 불러오지 못했습니다"
         description="잠시 후 다시 시도해 주세요."
       />
@@ -56,71 +71,48 @@ export function RoomListPage() {
   }
 
   return (
-    <section aria-label="채팅방 목록" className="space-y-4 px-page-x py-page-y">
-      <div
-        role="tablist"
-        aria-label="채팅 유형"
-        className="flex gap-1 rounded-xl bg-muted p-1"
-      >
-        {CHAT_TABS.map((tab) => (
-          <button
-            key={tab.key}
-            type="button"
-            role="tab"
-            aria-selected={activeTab === tab.key}
-            onClick={() => setActiveTab(tab.key)}
-            className={cn(
-              'flex-1 rounded-lg py-2.5 text-body-sm font-medium transition-colors',
-              activeTab === tab.key
-                ? 'bg-background text-foreground shadow-elevation-xs'
-                : 'text-muted-foreground hover:text-foreground',
-            )}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
+    <section aria-label="채팅방 목록" className="px-page-x py-page-y">
+      {joinedGroupRoom ? (
+        <div className="sticky top-0 z-10 -mx-page-x mb-4 border-b border-border/50 bg-background/95 px-page-x pb-4 backdrop-blur-md">
+          <JoinedGroupRoomCard
+            room={joinedGroupRoom}
+            onClick={() => navigate(ROUTES.room(joinedGroupRoom.id))}
+          />
+        </div>
+      ) : null}
 
-      <SearchBar
-        value={query}
-        onValueChange={setQuery}
-        placeholder={activeTab === 'direct' ? '1:1 채팅 검색' : '그룹 채팅방 검색'}
-      />
+      <div className="space-y-3">
+        <SectionHeader title="1:1 채팅" description={`${directChats.length}개`} />
 
-      {!filteredChats?.length ? (
-        <EmptyState
-          title={
-            activeTab === 'direct'
-              ? '1:1 채팅이 없습니다'
-              : '그룹 채팅방이 없습니다'
-          }
-          description={
-            query
-              ? '다른 키워드로 검색해 보세요.'
-              : activeTab === 'direct'
-                ? '광장에서 친구를 만나 1:1 채팅을 시작해 보세요.'
-                : '새 그룹 채팅방을 만들어 보세요.'
-          }
+        <SearchBar
+          value={query}
+          onValueChange={setQuery}
+          placeholder="1:1 채팅 검색"
         />
-      ) : (
-        <div role="tabpanel" className="space-y-3">
-          {filteredChats.map((room) =>
-            room.chatType === 'direct' ? (
-              <DirectChatCard
+
+        {directChats.length ? (
+          <div className="overflow-hidden rounded-xl border border-border/60 bg-card/40">
+            {directChats.map((room) => (
+              <DirectChatListItem
                 key={room.id}
                 room={room}
                 onClick={() => navigate(ROUTES.room(room.id))}
               />
-            ) : (
-              <RoomCard
-                key={room.id}
-                room={room}
-                onClick={() => navigate(ROUTES.roomDetail(room.id))}
-              />
-            ),
-          )}
-        </div>
-      )}
+            ))}
+          </div>
+        ) : (
+          <EmptyState
+            icon={MessageCircle}
+            className="min-h-[28dvh]"
+            title="1:1 채팅이 없습니다"
+            description={
+              query
+                ? '다른 키워드로 검색해 보세요.'
+                : '광장에서 친구를 만나 1:1 채팅을 시작해 보세요.'
+            }
+          />
+        )}
+      </div>
     </section>
   )
 }

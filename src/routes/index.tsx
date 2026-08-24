@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 
 import { AuthLayout } from '@/layouts/AuthLayout'
+import { RequireAuth } from '@/routes/RequireAuth'
 import { MainLayout } from '@/layouts/MainLayout'
 import { StackLayout } from '@/layouts/StackLayout'
 import { ROUTES } from '@/constants/routes'
@@ -32,23 +33,30 @@ export const router = createBrowserRouter([
     ],
   },
   {
-    element: <MainLayout />,
+    // 로그인이 필요한 화면 묶음
+    element: <RequireAuth />,
     children: [
-      { path: ROUTES.home, element: <HomePage /> },
-      { path: ROUTES.feed, element: <FeedPage /> },
-      { path: ROUTES.rooms, element: <RoomListPage /> },
-      { path: ROUTES.friends, element: <FriendsPage /> },
-      { path: ROUTES.profile, element: <ProfilePage /> },
-    ],
-  },
-  {
-    element: <StackLayout />,
-    children: [
-      { path: '/rooms/:roomId', element: <RoomDetailPage /> },
+      {
+        element: <MainLayout />,
+        children: [
+          { path: ROUTES.home, element: <HomePage /> },
+          { path: ROUTES.feed, element: <FeedPage /> },
+          { path: ROUTES.rooms, element: <RoomListPage /> },
+          { path: ROUTES.friends, element: <FriendsPage /> },
+          { path: ROUTES.profile, element: <ProfilePage /> },
+        ],
+      },
+      {
+        element: <StackLayout />,
+        children: [
+          { path: '/rooms/:roomId', element: <RoomDetailPage />, handle: { title: '채팅방' } },
+          { path: ROUTES.avatar, element: <AvatarPage />, handle: { title: '아바타 설정' } },
+          { path: ROUTES.notifications, element: <NotificationPage />, handle: { title: '알림' } },
+          { path: ROUTES.settings, element: <SettingPage />, handle: { title: '설정' } },
+        ],
+      },
+      // 대화방은 자체 헤더(제목·나가기)를 갖고 있어 StackLayout 헤더와 겹친다.
       { path: '/room/:roomId', element: <RoomPage /> },
-      { path: ROUTES.avatar, element: <AvatarPage /> },
-      { path: ROUTES.notifications, element: <NotificationPage /> },
-      { path: ROUTES.settings, element: <SettingPage /> },
     ],
   },
   {
