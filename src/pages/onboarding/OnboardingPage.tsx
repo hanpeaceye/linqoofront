@@ -12,7 +12,6 @@ import { Button } from '@/components/common/Button'
 import { FullscreenLoading } from '@/components/common/Loading'
 import { toast } from '@/components/common/Toast'
 import { ROUTES } from '@/constants/routes'
-import { useKeyboardInset } from '@/hooks/useKeyboardInset'
 import { useSession } from '@/hooks/auth/useSession'
 import { SIGNUP_STEPS, useSignupFlow, type SignupStep } from '@/hooks/auth/useSignupFlow'
 import type { AuthUser } from '@/types/auth.types'
@@ -27,7 +26,6 @@ const STEP_LABEL: Record<SignupStep, string> = {
 export function OnboardingPage() {
   const navigate = useNavigate()
   const { isAuthenticated, isLoading } = useSession()
-  const keyboardInset = useKeyboardInset()
 
   const handleCompleted = useCallback(
     (user: AuthUser) => {
@@ -43,11 +41,9 @@ export function OnboardingPage() {
   if (isAuthenticated) return <Navigate to={ROUTES.home} replace />
 
   return (
-    // 키보드가 올라오면 화면을 그만큼 줄여, 하단 CTA 가 키보드에 가리지 않고 바로 위에 붙게 한다.
-    <section
-      className="flex h-dvh flex-col px-page-x py-page-y"
-      style={keyboardInset > 0 ? { height: `calc(100dvh - ${keyboardInset}px)` } : undefined}
-    >
+    // 키보드가 올라와도 화면 높이는 그대로 둔다. 높이가 바뀌면 누르려던 요소가 손가락 아래에서
+    // 움직여 오탭이 난다. 키보드는 입력이 끝나는 시점(동의 탭 등)에 각 스텝에서 내린다.
+    <section className="flex h-dvh flex-col px-page-x py-page-y">
       <div className="mb-6 space-y-4">
         <div className="flex h-9 items-center">
           {flow.step === 'contact' ? (

@@ -1,5 +1,5 @@
 import { Mail, Smartphone } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 
 import { Button } from '@/components/common/Button'
@@ -7,6 +7,7 @@ import { Input } from '@/components/common/Input'
 import { CheckboxField } from '@/components/auth/CheckboxField'
 import { SegmentedControl } from '@/components/auth/SegmentedControl'
 import { useIsIdle } from '@/hooks/useIsIdle'
+import { useKeyboardInset } from '@/hooks/useKeyboardInset'
 import type { ContactKind, TermsAgreement } from '@/types/auth.types'
 import { CONTACT_ERROR, formatPhoneInput, normalizeContact } from '@/utils/contact'
 
@@ -34,6 +35,8 @@ export function ContactStep({
   onSubmit,
 }: ContactStepProps) {
   const [blurred, setBlurred] = useState(false)
+  const contactInputRef = useRef<HTMLInputElement>(null)
+  const keyboardInset = useKeyboardInset()
   const normalized = normalizeContact(kind, value)
   const allAgreed = agreements.service && agreements.privacy
   const canSubmit = Boolean(normalized) && allAgreed && !pending
@@ -53,8 +56,22 @@ export function ContactStep({
     onValueChange(kind === 'phone' ? formatPhoneInput(next) : next)
   }
 
+  function handleAgreementsChange(next: TermsAgreement) {
+    // 약관에 동의했다는 건 연락처 입력이 끝났다는 뜻이다.
+    // 키보드를 내려서 바로 아래 '인증번호 받기' 가 그대로 보이게 한다.
+    contactInputRef.current?.blur()
+    setBlurred(true)
+    onAgreementsChange(next)
+  }
+
+  // 화면 높이는 그대로 두는 대신, 키보드가 가린 만큼 스크롤 여백을 줘서
+  // 키보드가 올라와 있어도 약관 동의까지 스크롤로 닿을 수 있게 한다.
   return (
-    <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto">
+    <form
+      onSubmit={handleSubmit}
+      className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto"
+      style={{ paddingBottom: keyboardInset }}
+    >
       <header className="space-y-2">
         <h1 className="text-title-lg text-foreground">시작하려면 인증이 필요해요</h1>
         <p className="text-body-md text-muted-foreground">
@@ -83,6 +100,7 @@ export function ContactStep({
         <Input
           id="signup-phone"
           key="phone"
+          ref={contactInputRef}
           label="휴대폰 번호"
           type="tel"
           inputMode="numeric"
@@ -98,6 +116,7 @@ export function ContactStep({
         <Input
           id="signup-email"
           key="email"
+          ref={contactInputRef}
           label="이메일"
           type="email"
           inputMode="email"
@@ -116,7 +135,7 @@ export function ContactStep({
           id="terms-all"
           checked={allAgreed}
           onCheckedChange={(checked) =>
-            onAgreementsChange({ service: checked, privacy: checked })
+            handleAgreementsChange({ service: checked, privacy: checked })
           }
           className="border-b border-border/60 py-3 font-medium"
         >
@@ -127,7 +146,9 @@ export function ContactStep({
             id="terms-service"
             required
             checked={agreements.service}
-            onCheckedChange={(checked) => onAgreementsChange({ ...agreements, service: checked })}
+            onCheckedChange={(checked) =>
+              handleAgreementsChange({ ...agreements, service: checked })
+            }
           >
             서비스 이용약관
           </CheckboxField>
@@ -135,7 +156,9 @@ export function ContactStep({
             id="terms-privacy"
             required
             checked={agreements.privacy}
-            onCheckedChange={(checked) => onAgreementsChange({ ...agreements, privacy: checked })}
+            onCheckedChange={(checked) =>
+              handleAgreementsChange({ ...agreements, privacy: checked })
+            }
           >
             개인정보 수집·이용 동의
           </CheckboxField>
