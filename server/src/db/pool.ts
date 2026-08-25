@@ -1,3 +1,5 @@
+import { mkdir } from 'node:fs/promises'
+
 import { env } from '../env.js'
 import { logger } from '../lib/logger.js'
 
@@ -5,6 +7,11 @@ export type QueryResult<T> = { rows: T[] }
 
 export type Queryable = {
   query<T = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<QueryResult<T>>
+  /**
+   * 세미콜론으로 이어진 여러 문장을 한 번에 실행한다 (마이그레이션 파일용).
+   * prepared statement 는 문장 하나만 받기 때문에 query 로는 실행할 수 없다.
+   */
+  exec(sql: string): Promise<void>
 }
 
 export type Database = Queryable & {
@@ -34,6 +41,9 @@ async function createDatabase(): Promise<Database> {
         const result = await pool.query(sql, params as unknown[])
         return { rows: result.rows }
       },
+      exec: async (sql) => {
+        await pool.query(sql)
+      },
       transaction: async (fn) => {
         const client = await pool.connect()
         try {
@@ -42,6 +52,9 @@ async function createDatabase(): Promise<Database> {
             query: async (sql, params) => {
               const result = await client.query(sql, params as unknown[])
               return { rows: result.rows }
+            },
+            exec: async (sql) => {
+              await client.query(sql)
             },
           })
           await client.query('COMMIT')
@@ -58,6 +71,8 @@ async function createDatabase(): Promise<Database> {
   }
 
   const { PGlite } = await import('@electric-sql/pglite')
+  // PGlite 는 중간 디렉터리를 만들어주지 않는다 (.data/pg 처럼 중첩 경로면 부팅이 실패한다).
+  await mkdir(env.pgliteDir, { recursive: true })
   const pglite = await PGlite.create(env.pgliteDir)
   logger.info('db.connected', { driver: 'pglite', dir: env.pgliteDir })
   const queryable: Queryable = {
@@ -65,10 +80,14 @@ async function createDatabase(): Promise<Database> {
       const result = await pglite.query(sql, params as unknown[])
       return { rows: result.rows as never[] }
     },
+    exec: async (sql) => {
+      await pglite.exec(sql)
+    },
   }
   return {
     driver: 'pglite',
     query: queryable.query,
+    exec: queryable.exec,
     transaction: async (fn) => {
       // PGlite 는 단일 연결이라 직렬 실행이 보장된다.
       await pglite.exec('BEGIN')

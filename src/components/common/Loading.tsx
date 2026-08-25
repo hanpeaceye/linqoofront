@@ -1,11 +1,3 @@
-export {
-  Spinner,
-  LoadingDots,
-  LoadingOverlay,
-  PageLoading,
-  spinnerVariants,
-} from '@/components/ui/loading'
-
 import { LoadingOverlay, Spinner } from '@/components/ui/loading'
 import { cn } from '@/utils/cn'
 

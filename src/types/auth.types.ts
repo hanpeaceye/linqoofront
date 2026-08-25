@@ -1,10 +1,8 @@
-export type ContactKind = 'phone' | 'email'
-export type Gender = 'male' | 'female'
+import type { Contact, ContactKind } from '@shared/rules/contact'
 
-export type Contact = {
-  kind: ContactKind
-  value: string
-}
+export type { Contact, ContactKind }
+
+export type Gender = 'male' | 'female'
 
 /** 서버가 내려주는 마스킹된 연락처 (원문은 보관하지 않는다) */
 export type MaskedContact = {

@@ -1,7 +1,7 @@
 import { Newspaper } from 'lucide-react'
 
 import { EmptyState } from '@/components/ui/empty-state'
-import { PageLoading } from '@/components/common/Loading'
+import { PageLoading } from '@/components/ui/loading'
 
 import { FeedCard } from '@/components/home/FeedCard'
 import { FeedComposer } from '@/components/home/FeedComposer'

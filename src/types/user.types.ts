@@ -4,7 +4,8 @@ export type User = {
   name: string
   handle: string
   bio?: string
-  avatarId: string
+  /** constants/auth 의 AVATAR_PRESETS 키. 3D 클라이언트와 같은 값을 쓴다. */
+  avatarPreset: string
   interestIds: string[]
   followerCount: number
   followingCount: number
@@ -15,5 +16,5 @@ export type User = {
 
 export type UserSummary = Pick<
   User,
-  'id' | 'name' | 'handle' | 'avatarId' | 'isVerified'
+  'id' | 'name' | 'handle' | 'avatarPreset' | 'isVerified'
 >

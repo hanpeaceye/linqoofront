@@ -6,7 +6,7 @@
     "moduleResolution": "nodenext",
     "types": ["node"],
     "outDir": "./dist",
-    "rootDir": "./src",
+    "rootDir": "..",
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "noUnusedLocals": true,
@@ -18,5 +18,7 @@
     "sourceMap": true,
     "declaration": false
   },
-  "include": ["src"]
+  "include": ["src", "../shared"],
+  // 테스트는 vitest(번들러 해석)로 돌린다. 서버 빌드 대상이 아니다.
+  "exclude": ["**/*.test.ts", "../shared/**/*.test.ts"]
 }

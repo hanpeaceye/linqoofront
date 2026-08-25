@@ -27,7 +27,7 @@ export async function migrate(): Promise<string[]> {
     if (applied.has(file)) continue
     const sql = await readFile(join(migrationsDir, file), 'utf8')
     await withTransaction(async (tx) => {
-      await tx.query(sql)
+      await tx.exec(sql)
       await tx.query('insert into schema_migrations (id, name) values ($1, $2)', [
         randomUUID(),
         file,

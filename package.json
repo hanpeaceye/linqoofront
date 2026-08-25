@@ -10,8 +10,10 @@
     "db:migrate": "tsx --env-file-if-exists=.env server/src/db/migrate.ts",
     "build": "tsc -b && vite build",
     "build:server": "tsc -p server/tsconfig.json",
-    "start:server": "node --env-file-if-exists=.env server/dist/index.js",
+    "start:server": "node --env-file-if-exists=.env server/dist/server/src/index.js",
     "lint": "oxlint",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -49,6 +51,7 @@
     "tailwindcss": "^4.3.2",
     "tsx": "^4.23.12",
     "typescript": "~6.0.2",
-    "vite": "^8.1.1"
+    "vite": "^8.1.1",
+    "vitest": "^4.1.11"
   }
 }

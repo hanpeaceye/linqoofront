@@ -1,24 +1,15 @@
-import type { Avatar } from '@/types/avatar.types'
+import { findPreset } from '@/constants/auth'
 import type { FriendWithProfile } from '@/types/friend.types'
 import type { Profile } from '@/types/profile.types'
 import type { User } from '@/types/user.types'
 
-export type { Avatar } from '@/types/avatar.types'
-export type { Friend, FriendStatus, FriendWithProfile } from '@/types/friend.types'
-export type { Interest } from '@/types/interest.types'
-export type { Message, MessageType, MessageWithSender } from '@/types/message.types'
-export type { Notification, NotificationType } from '@/types/notification.types'
-export type { Post, PostAuthor } from '@/types/post.types'
-export type { Profile } from '@/types/profile.types'
-export type { Room } from '@/types/room.types'
-export type { User, UserSummary } from '@/types/user.types'
-
-export function toProfile(user: User, avatar?: Avatar): Profile {
+/** 도메인 User → 화면이 쓰는 Profile. 아바타는 프리셋 한 곳에서만 해석한다. */
+export function toProfile(user: User): Profile {
   return {
     id: user.id,
     name: user.name,
     handle: user.handle,
-    avatarUrl: avatar?.imageUrl,
+    avatarUrl: findPreset(user.avatarPreset)?.imageUrl,
     bio: user.bio,
     followerCount: user.followerCount,
     followingCount: user.followingCount,

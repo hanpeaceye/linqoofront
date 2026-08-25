@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-import { LoadingDots } from '@/components/common/Loading'
+import { LoadingDots } from '@/components/ui/loading'
 import { ROUTES } from '@/constants/routes'
 import { useSession } from '@/hooks/auth/useSession'
 

@@ -1,7 +1,7 @@
 import { useNavigate, useParams } from 'react-router-dom'
 import { Badge } from '@/components/common/Badge'
 import { Button } from '@/components/common/Button'
-import { PageLoading } from '@/components/common/Loading'
+import { PageLoading } from '@/components/ui/loading'
 import { EmptyState } from '@/components/ui/empty-state'
 import { useRoomDetailQuery } from '@/hooks/rooms/useRoomListQuery'
 import { ROUTES } from '@/constants/routes'

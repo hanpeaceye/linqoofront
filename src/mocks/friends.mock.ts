@@ -1,6 +1,6 @@
 import type { Friend, FriendWithProfile } from '@/types/friend.types'
 
-import { mockAvatars } from '@/mocks/avatars.mock'
+import { findPreset } from '@/constants/auth'
 import { mockUsers } from '@/mocks/users.mock'
 import { CURRENT_USER_ID } from '@/mocks/users.mock'
 
@@ -42,8 +42,8 @@ export const mockFriends: Friend[] = [
   },
 ]
 
-function getAvatarUrl(avatarId: string) {
-  return mockAvatars.find((avatar) => avatar.id === avatarId)?.imageUrl
+function getAvatarUrl(avatarPreset: string) {
+  return findPreset(avatarPreset)?.imageUrl
 }
 
 export function enrichFriend(friend: Friend): FriendWithProfile | null {
@@ -68,7 +68,7 @@ export function enrichFriend(friend: Friend): FriendWithProfile | null {
     ...friend,
     name: user.name,
     handle: user.handle,
-    avatarUrl: getAvatarUrl(user.avatarId),
+    avatarUrl: getAvatarUrl(user.avatarPreset),
     bio: user.bio,
     followerCount: user.followerCount,
     followingCount: user.followingCount,

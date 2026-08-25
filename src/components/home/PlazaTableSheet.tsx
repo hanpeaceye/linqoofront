@@ -10,7 +10,7 @@ import {
   BottomSheetFooter,
   BottomSheetHeader,
   BottomSheetTitle,
-} from '@/components/common'
+} from '@/components/common/BottomSheet'
 import type { PlazaTable, PlazaTableStatus } from '@/types/plaza.types'
 import { cn } from '@/utils/cn'
 

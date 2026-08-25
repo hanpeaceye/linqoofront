@@ -115,3 +115,19 @@ export const mockMessagesByRoom = mockMessages.reduce<Record<string, Message[]>>
   },
   {},
 )
+
+/**
+ * 보낸 메시지를 목 저장소에 쌓는다.
+ * 서버가 붙기 전까지 "전송 결과가 어디에 남는가" 를 화면 로컬 state 가 아니라
+ * 이 목 저장소 한 곳으로 모아둔다 (방을 나갔다 와도 남고, 방 목록의 마지막 메시지와도 맞는다).
+ */
+export function appendMessage(message: Message): Message {
+  mockMessages.push(message)
+  const room = mockMessagesByRoom[message.roomId]
+  if (room) {
+    room.push(message)
+  } else {
+    mockMessagesByRoom[message.roomId] = [message]
+  }
+  return message
+}

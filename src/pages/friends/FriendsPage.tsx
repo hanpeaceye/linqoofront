@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react'
 import { UserPlus, Users } from 'lucide-react'
 
-import { PageLoading } from '@/components/common/Loading'
+import { PageLoading } from '@/components/ui/loading'
 import { ProfileCard } from '@/components/common/ProfileCard'
 import { SearchBar } from '@/components/common/SearchBar'
 import { SectionHeader } from '@/components/common/SectionHeader'
 import { EmptyState } from '@/components/ui/empty-state'
 import { useFriendsQuery } from '@/hooks/friends/useFriendsQuery'
-import { friendToProfile } from '@/types/index'
+import { friendToProfile } from '@/utils/profile'
 
 export function FriendsPage() {
   const [query, setQuery] = useState('')

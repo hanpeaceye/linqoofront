@@ -1,6 +1,6 @@
 import { mockDelay } from '@/mocks/delay'
 import {
-  getAvatarById,
+  currentUserId,
   getCurrentUserProfile,
   getUserById,
   mockCurrentUser,
@@ -8,7 +8,7 @@ import {
 } from '@/mocks/index'
 import type { Profile } from '@/types/profile.types'
 import type { User } from '@/types/user.types'
-import { toProfile } from '@/types/index'
+import { toProfile } from '@/utils/profile'
 
 export async function fetchUsers(): Promise<User[]> {
   await mockDelay()
@@ -22,7 +22,7 @@ export async function fetchUserById(userId: string): Promise<User | undefined> {
 
 export async function fetchCurrentUser(): Promise<User> {
   await mockDelay(200)
-  return mockCurrentUser
+  return getUserById(currentUserId()) ?? mockCurrentUser
 }
 
 export async function fetchCurrentUserProfile(): Promise<Profile> {
@@ -34,6 +34,5 @@ export async function fetchUserProfile(userId: string): Promise<Profile | undefi
   await mockDelay(200)
   const user = getUserById(userId)
   if (!user) return undefined
-  const avatar = getAvatarById(user.avatarId)
-  return toProfile(user, avatar)
+  return toProfile(user)
 }

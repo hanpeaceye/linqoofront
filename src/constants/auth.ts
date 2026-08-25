@@ -1,26 +1,12 @@
 import type { AvatarPreset, Gender } from '@/types/auth.types'
 
-export const NICKNAME_MIN = 2
-export const NICKNAME_MAX = 12
-
-/** 완성형 한글·영문·숫자·밑줄만 허용 (자모 단독·공백·이모지 불가) */
-export const NICKNAME_PATTERN = /^[가-힣a-zA-Z0-9_]+$/
-
-export const RESERVED_NICKNAMES = new Set([
-  'admin',
-  'administrator',
-  'linkoo',
-  'official',
-  'root',
-  'support',
-  'system',
-  '고객센터',
-  '공지',
-  '관리자',
-  '링쿠',
-  '시스템',
-  '운영자',
-])
+// 닉네임 규칙은 서버와 공유한다 (shared/rules/nickname).
+export {
+  NICKNAME_MAX,
+  NICKNAME_MIN,
+  NICKNAME_PATTERN,
+  RESERVED_NICKNAMES,
+} from '@shared/rules/nickname'
 
 export const OTP = {
   length: 6,

@@ -1,7 +1,6 @@
 import { mockDelay } from '@/mocks/delay'
-import { CURRENT_USER_ID } from '@/mocks/users.mock'
 import { mockRooms } from '@/mocks/rooms.mock'
-import { getRoomById } from '@/mocks/index'
+import { currentUserId, getRoomById } from '@/mocks/index'
 import type { Room } from '@/types/room.types'
 
 export async function fetchRooms(): Promise<Room[]> {
@@ -20,5 +19,5 @@ export async function fetchRoomsByUserId(userId: string): Promise<Room[]> {
 }
 
 export async function fetchMyRooms(): Promise<Room[]> {
-  return fetchRoomsByUserId(CURRENT_USER_ID)
+  return fetchRoomsByUserId(currentUserId())
 }

@@ -4,18 +4,18 @@ import {
   getFriendsByUserId,
   mockFriends,
 } from '@/mocks/friends.mock'
-import { CURRENT_USER_ID } from '@/mocks/users.mock'
+import { currentUserId } from '@/mocks/index'
 import type { FriendWithProfile } from '@/types/friend.types'
 
 export async function fetchFriends(
-  userId = CURRENT_USER_ID,
+  userId = currentUserId(),
 ): Promise<FriendWithProfile[]> {
   await mockDelay()
   return getFriendsByUserId(userId)
 }
 
 export async function fetchPendingFriends(
-  userId = CURRENT_USER_ID,
+  userId = currentUserId(),
 ): Promise<FriendWithProfile[]> {
   await mockDelay()
   return mockFriends

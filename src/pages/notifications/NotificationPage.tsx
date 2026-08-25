@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 
 import { Badge } from '@/components/common/Badge'
-import { PageLoading } from '@/components/common/Loading'
+import { PageLoading } from '@/components/ui/loading'
 import { EmptyState } from '@/components/ui/empty-state'
 import { useNotificationsQuery } from '@/hooks/notifications/useNotificationsQuery'
 import { formatRelativeTime } from '@/utils/formatRelativeTime'

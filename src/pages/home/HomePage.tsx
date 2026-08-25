@@ -12,23 +12,23 @@ import { PlazaTableMarker } from '@/components/home/PlazaTableMarker'
 import { PlazaUserMarker } from '@/components/home/PlazaUserMarker'
 import { PlazaUserMenuPopover } from '@/components/home/PlazaUserMenuPopover'
 import { FloatingNavBar } from '@/components/common/FloatingNavBar'
-import { toast } from '@/components/common/Toast'
+import { toast } from '@/store/ui/toast.store'
 import { BOTTOM_NAV_ITEMS } from '@/constants/navigation'
-import { useSession } from '@/hooks/auth/useSession'
+import { useCurrentUser } from '@/hooks/auth/useCurrentUser'
 import { usePlazaSpeechBubbles } from '@/hooks/home/usePlazaSpeechBubbles'
 import { getPlazaChatMessagesByFloorId } from '@/mocks/plaza-chat.mock'
 import { getFloorById, getNpcsByFloor, getTablesByFloor } from '@/mocks/plaza-floors.mock'
 import { getPlazaUsersByFloorId, type PlazaUser } from '@/mocks/plaza.mock'
-import { CURRENT_USER_ID } from '@/mocks/users.mock'
 import { usePlazaStore } from '@/store/home/plaza.store'
 import type { PlazaNpc, PlazaTable } from '@/types/plaza.types'
 
 export function HomePage() {
   const { floorId, selfPosition, points, setFloor, moveTo } = usePlazaStore()
   const { speechBubbles, showSpeechBubble } = usePlazaSpeechBubbles()
-  const { user } = useSession()
-  // 프로필에서 닉네임을 바꾸면 광장의 내 캐릭터·말풍선에도 바로 반영된다.
-  const myName = user?.nickname ?? '나'
+  const { currentUser } = useCurrentUser()
+  // 프로필에서 닉네임·아바타를 바꾸면 광장의 내 캐릭터에도 바로 반영된다.
+  const myName = currentUser?.nickname ?? '나'
+  const myId = currentUser?.id ?? 'me'
 
   const [floorPickerOpen, setFloorPickerOpen] = useState(false)
   const [tableListOpen, setTableListOpen] = useState(false)
@@ -59,9 +59,9 @@ export function HomePage() {
 
     setMessages((prev) => [
       ...prev,
-      { id: `local-${Date.now()}`, userId: CURRENT_USER_ID, name: myName, message: trimmed, time: '방금' },
+      { id: `local-${Date.now()}`, userId: myId, name: myName, message: trimmed, time: '방금' },
     ])
-    showSpeechBubble(CURRENT_USER_ID, trimmed)
+    showSpeechBubble(myId, trimmed)
     setDraft('')
   }
 
@@ -150,7 +150,7 @@ export function HomePage() {
           <PlazaSelfMarker
             name={myName}
             position={selfPosition}
-            speechBubble={speechBubbles[CURRENT_USER_ID]}
+            speechBubble={speechBubbles[myId]}
           />
 
           {selectedUser ? (

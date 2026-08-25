@@ -4,20 +4,17 @@ import { Bell, Settings, UserCircle, UserPen, Users } from 'lucide-react'
 import { Avatar } from '@/components/common/Avatar'
 import { Badge } from '@/components/common/Badge'
 import { buttonVariants } from '@/components/common/Button'
-import { PageLoading } from '@/components/common/Loading'
+import { PageLoading } from '@/components/ui/loading'
 import { MenuList, MenuRow } from '@/components/common/MenuList'
 import { SectionHeader } from '@/components/common/SectionHeader'
 import { StatRow } from '@/components/common/StatRow'
 import { EmptyState } from '@/components/ui/empty-state'
-import { findPreset } from '@/constants/auth'
 import { ROUTES } from '@/constants/routes'
-import { useSession } from '@/hooks/auth/useSession'
 import { useCurrentUserProfileQuery } from '@/hooks/users/useCurrentUserQuery'
 import { cn } from '@/utils/cn'
 
 export function ProfilePage() {
   const { data: profile, isLoading, isError } = useCurrentUserProfileQuery()
-  const { user } = useSession()
 
   if (isLoading) {
     return <PageLoading label="프로필을 불러오는 중..." />
@@ -32,17 +29,13 @@ export function ProfilePage() {
     )
   }
 
-  // 가입할 때 정한 닉네임·아바타가 있으면 그쪽을 우선 보여준다.
-  const displayName = user?.nickname ?? profile.name
-  const avatarUrl = findPreset(user?.avatarPreset)?.imageUrl ?? profile.avatarUrl
-
   return (
     <section className="space-y-6 px-page-x py-page-y">
       <header className="flex items-start gap-4">
-        <Avatar name={displayName} src={avatarUrl} size="xl" ring="brand" />
+        <Avatar name={profile.name} src={profile.avatarUrl} size="xl" ring="brand" />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <h1 className="truncate text-title-lg text-foreground">{displayName}</h1>
+            <h1 className="truncate text-title-lg text-foreground">{profile.name}</h1>
             {profile.isVerified ? (
               <Badge variant="info" size="sm">
                 Verified

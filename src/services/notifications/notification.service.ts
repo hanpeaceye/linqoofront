@@ -1,10 +1,10 @@
 import { mockDelay } from '@/mocks/delay'
-import { CURRENT_USER_ID } from '@/mocks/users.mock'
+import { currentUserId } from '@/mocks/index'
 import { mockNotifications } from '@/mocks/notifications.mock'
 import type { Notification } from '@/types/notification.types'
 
 export async function fetchNotifications(
-  userId = CURRENT_USER_ID,
+  userId = currentUserId(),
 ): Promise<Notification[]> {
   await mockDelay()
   return mockNotifications
@@ -13,7 +13,7 @@ export async function fetchNotifications(
 }
 
 export async function fetchUnreadNotificationCount(
-  userId = CURRENT_USER_ID,
+  userId = currentUserId(),
 ): Promise<number> {
   await mockDelay(150)
   return mockNotifications.filter(

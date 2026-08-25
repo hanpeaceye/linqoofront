@@ -9,8 +9,6 @@ export const queryKeys = {
   users: ['users'] as const,
   user: (userId: string) => ['users', userId] as const,
   currentUser: ['users', 'me'] as const,
-  avatars: ['avatars'] as const,
-  presetAvatars: ['avatars', 'preset'] as const,
   interests: ['interests'] as const,
   notifications: ['notifications'] as const,
   friends: ['friends'] as const,

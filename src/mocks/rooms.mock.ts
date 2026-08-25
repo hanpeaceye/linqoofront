@@ -99,3 +99,17 @@ export const mockRooms: Room[] = [
 
 export const mockDirectChats = mockRooms.filter((room) => room.chatType === 'direct')
 export const mockGroupChats = mockRooms.filter((room) => room.chatType === 'group')
+
+/** 메시지를 보내면 방 목록에 보이는 마지막 메시지도 따라 움직인다. */
+export function touchRoomLastMessage(
+  roomId: string,
+  lastMessage: string,
+  lastMessageAt: string,
+  lastMessageId: string,
+) {
+  const room = mockRooms.find((item) => item.id === roomId)
+  if (!room) return
+  room.lastMessage = lastMessage
+  room.lastMessageAt = lastMessageAt
+  room.lastMessageId = lastMessageId
+}

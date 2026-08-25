@@ -6,7 +6,7 @@ import {
   BottomSheetDescription,
   BottomSheetHeader,
   BottomSheetTitle,
-} from '@/components/common'
+} from '@/components/common/BottomSheet'
 import { mockFloors } from '@/mocks/plaza-floors.mock'
 import { getTablesByFloor } from '@/mocks/plaza-floors.mock'
 import type { PlazaFloorId, PlazaFloorKind } from '@/types/plaza.types'

@@ -8,6 +8,8 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
+      // 프론트와 서버가 함께 보는 규칙 (shared/rules)
+      '@shared': path.resolve(__dirname, './shared'),
     },
   },
 })

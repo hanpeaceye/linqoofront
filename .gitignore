@@ -23,3 +23,6 @@ dist-ssr
 *.sln
 *.sw?
 .vercel
+
+# 로컬 임베디드 Postgres(PGlite) 데이터
+.data

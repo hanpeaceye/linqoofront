@@ -13,7 +13,7 @@ import { useNavigate } from 'react-router-dom'
 
 import { ROUTES } from '@/constants/routes'
 import type { PlazaUser } from '@/mocks/plaza.mock'
-import { toast } from '@/components/common/Toast'
+import { toast } from '@/store/ui/toast.store'
 import { cn } from '@/utils/cn'
 
 type PlazaUserMenuPopoverProps = {

@@ -1,5 +1,5 @@
 import { MockKeyboard } from '@/components/dev/MockKeyboard'
-import { Toaster } from '@/components/common/Toast'
+import { Toaster } from '@/components/ui/toast'
 import { queryClient } from '@/utils/query-client'
 import { QueryClientProvider } from '@tanstack/react-query'
 import type { ReactNode } from 'react'

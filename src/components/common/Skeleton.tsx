@@ -1,10 +1,3 @@
-export {
-  Skeleton,
-  SkeletonAvatar,
-  SkeletonCard,
-  SkeletonText,
-} from '@/components/ui/skeleton'
-
 import { Skeleton, SkeletonAvatar, SkeletonText } from '@/components/ui/skeleton'
 import { cn } from '@/utils/cn'
 
