@@ -19,4 +19,4 @@ export {
 } from './modal'
 export { Skeleton, SkeletonAvatar, SkeletonCard, SkeletonText } from './skeleton'
 export { Tag, tagVariants } from './tag'
-export { Toaster, toastVariants } from './toast'
+export { Toaster } from './toast'

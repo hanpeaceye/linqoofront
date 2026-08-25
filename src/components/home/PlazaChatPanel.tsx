@@ -5,6 +5,7 @@ import { Avatar } from '@/components/common/Avatar'
 import { Button } from '@/components/common/Button'
 import { Input } from '@/components/common/Input'
 import { useKeyboardInset } from '@/hooks/useKeyboardInset'
+import { useToastBottomOffset } from '@/hooks/useToastBottomOffset'
 import type { PlazaChatMessage } from '@/mocks/plaza-chat.mock'
 import { cn } from '@/utils/cn'
 
@@ -78,8 +79,25 @@ export function PlazaChatBar({
   const isKeyboardOpen = keyboardInset > 0
   const recentMessages = messages.slice(previewOpen ? -3 : -2)
 
+  // 이 바가 차지한 높이를 스낵바에 알려준다 (광장에는 하단 탭바가 없어 이 바가 바닥이다).
+  const barRef = useRef<HTMLDivElement>(null)
+  const [barHeight, setBarHeight] = useState(0)
+
+  useEffect(() => {
+    const node = barRef.current
+    if (!node) return
+
+    const observer = new ResizeObserver(() => setBarHeight(node.offsetHeight))
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [])
+
+  // 채팅을 펼쳐 바가 화면 절반까지 자라도 스낵바가 중앙까지 따라 올라오진 않게 상한을 둔다.
+  useToastBottomOffset(keyboardInset + Math.min(barHeight, 180))
+
   return (
     <div
+      ref={barRef}
       className={cn(
         'shrink-0 border-t border-border/70 bg-surface-overlay/95 backdrop-blur-md',
         isKeyboardOpen && 'shadow-elevation-lg',

@@ -1,88 +1,129 @@
 import { useEffect } from 'react'
-import { AlertCircle, CheckCircle2, Info, X, XCircle } from 'lucide-react'
-import { cva } from 'class-variance-authority'
+import { AlertTriangle, Check, Info, X, XCircle } from 'lucide-react'
+import { AnimatePresence, motion } from 'framer-motion'
+import type { LucideIcon } from 'lucide-react'
 
-import { Button } from '@/components/ui/button'
-import { useToastStore, type ToastItem } from '@/store/ui/toast.store'
+import { useKeyboardInset } from '@/hooks/useKeyboardInset'
+import { useToastStore, type ToastItem, type ToastVariant } from '@/store/ui/toast.store'
 import { cn } from '@/utils/cn'
 
-const toastVariants = cva(
-  'pointer-events-auto relative flex w-full items-start gap-3 rounded-xl border p-4 shadow-elevation-md ring-1 transition-all animate-in slide-in-from-top-2 fade-in-0',
-  {
-    variants: {
-      variant: {
-        default: 'border-border bg-surface-raised text-foreground ring-border/60',
-        success: 'border-success/20 bg-success-muted text-foreground ring-success/10',
-        error: 'border-destructive/20 bg-destructive/10 text-foreground ring-destructive/10',
-        warning: 'border-warning/20 bg-warning-muted text-foreground ring-warning/10',
-        info: 'border-info/20 bg-info-muted text-foreground ring-info/10',
-      },
-    },
-    defaultVariants: {
-      variant: 'default',
-    },
-  },
-)
+const DEFAULT_DURATION = 4000
 
-const toastIcons = {
+const TOAST_ICON: Record<ToastVariant, LucideIcon> = {
   default: Info,
-  success: CheckCircle2,
+  success: Check,
+  // 닫기 버튼이 X 라서, 에러 배지는 XCircle 로 구분한다.
   error: XCircle,
-  warning: AlertCircle,
+  warning: AlertTriangle,
   info: Info,
-} as const
+}
 
-function ToastItemView({ toast }: { toast: ToastItem }) {
+/**
+ * 카드 자체는 불투명한 표면 하나로 두고, 색은 아이콘 배지에만 쓴다.
+ * 배경을 반투명 컬러로 깔면 아래 화면이 그대로 비쳐서 지저분해진다.
+ */
+const TOAST_TONE: Record<ToastVariant, string> = {
+  default: 'bg-foreground/8 text-foreground',
+  success: 'bg-success/15 text-success',
+  error: 'bg-destructive/15 text-destructive',
+  warning: 'bg-warning/15 text-warning',
+  info: 'bg-info/15 text-info',
+}
+
+function ToastCard({ toast }: { toast: ToastItem }) {
   const dismiss = useToastStore((state) => state.dismiss)
-  const Icon = toastIcons[toast.variant ?? 'default']
+  const variant = toast.variant ?? 'default'
+  const Icon = TOAST_ICON[variant]
 
   useEffect(() => {
-    const duration = toast.duration ?? 4000
-    const timer = window.setTimeout(() => dismiss(toast.id), duration)
+    const timer = window.setTimeout(() => dismiss(toast.id), toast.duration ?? DEFAULT_DURATION)
     return () => window.clearTimeout(timer)
   }, [dismiss, toast.duration, toast.id])
 
   return (
-    <div
-      role="status"
-      aria-live="polite"
-      className={cn(toastVariants({ variant: toast.variant }))}
+    <motion.div
+      layout
+      // 에러만 즉시 읽어주고(assertive), 나머지는 흐름을 끊지 않는다.
+      role={variant === 'error' ? 'alert' : 'status'}
+      initial={{ opacity: 0, y: 16, scale: 0.97 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: 8, scale: 0.97, transition: { duration: 0.14, ease: 'easeIn' } }}
+      transition={{ type: 'spring', stiffness: 520, damping: 38 }}
+      // 닫기 버튼 외에도 아래로 밀거나 카드를 탭하면 닫힌다
+      drag="y"
+      dragConstraints={{ top: 0, bottom: 0 }}
+      dragElastic={{ top: 0, bottom: 0.55 }}
+      onDragEnd={(_, info) => {
+        if (info.offset.y > 32 || info.velocity.y > 500) dismiss(toast.id)
+      }}
+      onClick={() => dismiss(toast.id)}
+      className={cn(
+        'pointer-events-auto flex w-full cursor-pointer items-center gap-3 select-none',
+        'rounded-2xl border border-border/70 bg-surface-raised px-3.5 py-3 shadow-elevation-lg',
+      )}
     >
-      <Icon className="mt-0.5 size-5 shrink-0" aria-hidden />
-      <div className="min-w-0 flex-1 space-y-1">
-        <p className="text-body-md font-medium">{toast.title}</p>
+      <span
+        aria-hidden
+        className={cn('flex size-7 shrink-0 items-center justify-center rounded-full', TOAST_TONE[variant])}
+      >
+        <Icon className="size-4" strokeWidth={2.5} />
+      </span>
+
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-body-sm font-medium text-foreground">{toast.title}</p>
         {toast.description ? (
-          <p className="text-body-sm text-muted-foreground">{toast.description}</p>
+          <p className="mt-0.5 line-clamp-2 text-caption text-muted-foreground">
+            {toast.description}
+          </p>
         ) : null}
       </div>
-      <Button
+
+      <button
         type="button"
-        variant="ghost"
-        size="icon-sm"
         aria-label="닫기"
-        onClick={() => dismiss(toast.id)}
+        // 버튼을 누를 때 카드 드래그가 시작되지 않게 포인터 이벤트를 여기서 끊는다.
+        onPointerDownCapture={(event) => event.stopPropagation()}
+        onClick={(event) => {
+          event.stopPropagation()
+          dismiss(toast.id)
+        }}
+        className={cn(
+          'flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground',
+          'transition-colors hover:bg-foreground/8 hover:text-foreground',
+          'focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
+        )}
       >
         <X className="size-4" aria-hidden />
-      </Button>
-    </div>
+      </button>
+    </motion.div>
   )
 }
 
 export function Toaster() {
   const toasts = useToastStore((state) => state.toasts)
+  const bottomOffset = useToastStore((state) => state.bottomOffset)
+  const keyboardInset = useKeyboardInset()
 
-  if (toasts.length === 0) return null
+  // 하단을 차지하는 UI 를 가진 화면은 스스로 높이를 알려준다(키보드까지 포함해서).
+  // 그런 화면이 아니면 키보드, 그마저 없으면 하단 내비 기준으로 띄운다.
+  const reserved =
+    bottomOffset != null
+      ? `${bottomOffset}px`
+      : keyboardInset > 0
+        ? `${keyboardInset}px`
+        : 'calc(var(--nav-height) + env(safe-area-inset-bottom))'
 
   return (
+    // AnimatePresence 가 퇴장 애니메이션을 돌려야 하므로 비어 있어도 컨테이너는 남긴다.
     <div
-      aria-label="알림"
-      className="pointer-events-none fixed inset-x-0 top-4 z-[100] mx-auto flex max-w-[390px] flex-col gap-2 px-4"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-[100] mx-auto flex max-w-[420px] flex-col-reverse gap-2 px-page-x"
+      style={{ paddingBottom: `calc(${reserved} + var(--space-3))` }}
     >
-      {toasts.map((item) => (
-        <ToastItemView key={item.id} toast={item} />
-      ))}
+      <AnimatePresence initial={false}>
+        {toasts.map((item) => (
+          <ToastCard key={item.id} toast={item} />
+        ))}
+      </AnimatePresence>
     </div>
   )
 }
-
-export { toastVariants }

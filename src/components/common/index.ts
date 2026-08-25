@@ -89,5 +89,5 @@ export {
   SkeletonText,
 } from './Skeleton'
 
-export { toast, Toaster, toastVariants, useToastStore } from './Toast'
+export { toast, Toaster, useToastStore } from './Toast'
 export type { ToastItem, ToastVariant } from './Toast'
