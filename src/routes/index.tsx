@@ -13,6 +13,7 @@ import { LoginPage } from '@/pages/login/LoginPage'
 import { NotificationPage } from '@/pages/notifications/NotificationPage'
 import { OnboardingPage } from '@/pages/onboarding/OnboardingPage'
 import { AvatarPage } from '@/pages/profile/AvatarPage'
+import { ProfileEditPage } from '@/pages/profile/ProfileEditPage'
 import { ProfilePage } from '@/pages/profile/ProfilePage'
 import { RoomPage } from '@/pages/room/RoomPage'
 import { RoomDetailPage } from '@/pages/rooms/RoomDetailPage'
@@ -50,6 +51,11 @@ export const router = createBrowserRouter([
         element: <StackLayout />,
         children: [
           { path: '/rooms/:roomId', element: <RoomDetailPage />, handle: { title: '채팅방' } },
+          {
+            path: ROUTES.profileEdit,
+            element: <ProfileEditPage />,
+            handle: { title: '프로필 편집' },
+          },
           { path: ROUTES.avatar, element: <AvatarPage />, handle: { title: '아바타 설정' } },
           { path: ROUTES.notifications, element: <NotificationPage />, handle: { title: '알림' } },
           { path: ROUTES.settings, element: <SettingPage />, handle: { title: '설정' } },

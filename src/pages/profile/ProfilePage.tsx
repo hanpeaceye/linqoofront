@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Bell, Settings, UserCircle, Users } from 'lucide-react'
+import { Bell, Settings, UserCircle, UserPen, Users } from 'lucide-react'
 
 import { Avatar } from '@/components/common/Avatar'
 import { Badge } from '@/components/common/Badge'
@@ -57,7 +57,7 @@ export function ProfilePage() {
       </header>
 
       <Link
-        to={ROUTES.avatar}
+        to={ROUTES.profileEdit}
         className={cn(buttonVariants({ variant: 'outline' }), 'w-full')}
       >
         프로필 편집
@@ -74,6 +74,7 @@ export function ProfilePage() {
       <div className="space-y-2">
         <SectionHeader title="내 활동" />
         <MenuList aria-label="내 활동">
+          <MenuRow label="프로필 편집" icon={UserPen} to={ROUTES.profileEdit} />
           <MenuRow label="아바타 설정" icon={UserCircle} to={ROUTES.avatar} />
           <MenuRow label="친구" icon={Users} to={ROUTES.friends} />
           <MenuRow label="알림" icon={Bell} to={ROUTES.notifications} />

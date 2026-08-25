@@ -8,6 +8,7 @@ export const ROUTES = {
   roomDetail: (roomId: string) => `/rooms/${roomId}` as const,
   room: (roomId: string) => `/room/${roomId}` as const,
   profile: '/profile',
+  profileEdit: '/profile/edit',
   avatar: '/profile/avatar',
   friends: '/friends',
   notifications: '/notifications',

@@ -1,14 +1,10 @@
 import type { FormEvent } from 'react'
-import { AlertCircle, Check, Loader2 } from 'lucide-react'
 
 import { Button } from '@/components/common/Button'
-import { Input } from '@/components/common/Input'
 import { GenderSelect } from '@/components/auth/GenderSelect'
-import { NICKNAME_MAX } from '@/constants/auth'
+import { NicknameField } from '@/components/auth/NicknameField'
 import { useNicknameAvailability } from '@/hooks/auth/useNicknameAvailability'
 import type { Gender } from '@/types/auth.types'
-import { cn } from '@/utils/cn'
-import { countGraphemes } from '@/utils/nickname'
 
 type ProfileStepProps = {
   nickname: string
@@ -44,54 +40,13 @@ export function ProfileStep({
         </p>
       </header>
 
-      <div>
-        <Input
-          id="signup-nickname"
-          label="닉네임"
-          value={nickname}
-          onChange={(event) => onNicknameChange(event.target.value)}
-          placeholder="2~12자, 한글·영문·숫자·밑줄"
-          autoComplete="nickname"
-          maxLength={NICKNAME_MAX * 2}
-          aria-describedby="signup-nickname-status"
-          autoFocus
-        />
-        <div className="mt-2 flex items-start justify-between gap-3">
-          <p
-            id="signup-nickname-status"
-            aria-live="polite"
-            className={cn(
-              'flex items-center gap-1.5 text-body-sm',
-              availability.status === 'available' && 'text-success',
-              (availability.status === 'invalid' || availability.status === 'taken') &&
-                'text-destructive',
-              availability.status === 'checking' && 'text-muted-foreground',
-            )}
-          >
-            {availability.status === 'checking' && nickname.length > 0 ? (
-              <>
-                <Loader2 className="size-3.5 animate-spin" aria-hidden />
-                확인 중
-              </>
-            ) : null}
-            {availability.status === 'available' ? (
-              <>
-                <Check className="size-3.5" aria-hidden />
-                {availability.message}
-              </>
-            ) : null}
-            {availability.status === 'invalid' || availability.status === 'taken' ? (
-              <>
-                <AlertCircle className="size-3.5" aria-hidden />
-                {availability.message}
-              </>
-            ) : null}
-          </p>
-          <span className="shrink-0 text-body-sm text-muted-foreground tabular-nums">
-            {countGraphemes(nickname)} / {NICKNAME_MAX}
-          </span>
-        </div>
-      </div>
+      <NicknameField
+        id="signup-nickname"
+        value={nickname}
+        onChange={onNicknameChange}
+        availability={availability}
+        autoFocus
+      />
 
       <div className="space-y-2">
         <div className="flex items-baseline justify-between">

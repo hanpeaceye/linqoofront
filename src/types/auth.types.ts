@@ -52,6 +52,13 @@ export type SignupInput = {
   agreements: TermsAgreement
 }
 
+/** 가입 후 프로필 수정. 세 값 모두 현재 값을 채워 보낸다(부분 수정 아님). */
+export type ProfileUpdateInput = {
+  nickname: string
+  gender: Gender
+  avatarPreset: string | null
+}
+
 export type NicknameAvailability = {
   available: boolean
   reason?: 'too_short' | 'too_long' | 'charset' | 'reserved' | 'taken'

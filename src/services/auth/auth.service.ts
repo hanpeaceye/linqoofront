@@ -1,4 +1,4 @@
-import { OTP } from '@/constants/auth'
+import { OTP, findPreset } from '@/constants/auth'
 import { authDb, contactKeyOf, type StoredUser } from '@/mocks/auth.mock'
 import { mockDelay } from '@/mocks/delay'
 import type {
@@ -7,12 +7,13 @@ import type {
   Contact,
   ContactKind,
   NicknameAvailability,
+  ProfileUpdateInput,
   SignupInput,
   VerifyConfirmResult,
   VerifyStartResult,
 } from '@/types/auth.types'
 import { CONTACT_ERROR, maskContact, normalizeContact } from '@/utils/contact'
-import { checkNickname } from '@/utils/nickname'
+import { checkNickname, nicknameKey } from '@/utils/nickname'
 
 /**
  * 인증 API 클라이언트.
@@ -220,8 +221,15 @@ export async function logout(): Promise<void> {
   authDb.clearSession()
 }
 
-/** 닉네임 입력 중 실시간 확인 */
-export async function checkNicknameAvailability(value: string): Promise<NicknameAvailability> {
+/**
+ * 닉네임 입력 중 실시간 확인.
+ * exceptUserId 를 주면 그 사용자가 이미 쓰고 있는 닉네임은 중복으로 보지 않는다
+ * (프로필 수정 화면에서 자기 닉네임이 "이미 사용 중" 으로 뜨는 것을 막는다).
+ */
+export async function checkNicknameAvailability(
+  value: string,
+  exceptUserId?: string,
+): Promise<NicknameAvailability> {
   const result = checkNickname(value)
   if (!result.ok) {
     return { available: false, reason: result.reason, message: result.message }
@@ -229,8 +237,41 @@ export async function checkNicknameAvailability(value: string): Promise<Nickname
 
   await mockDelay(250)
 
-  if (authDb.isNicknameTaken(result.value)) {
+  if (authDb.isNicknameTaken(result.value, exceptUserId)) {
     return { available: false, reason: 'taken', message: '이미 사용 중인 닉네임이에요.' }
   }
   return { available: true }
+}
+
+/** 프로필 수정 (닉네임·성별·아바타) */
+export async function updateProfile(input: ProfileUpdateInput): Promise<AuthUser> {
+  const current = authDb.currentUser()
+  if (!current) throw new AuthError('unauthorized', '로그인이 필요해요.')
+
+  const nickname = checkNickname(input.nickname)
+  if (!nickname.ok) {
+    throw new AuthError(
+      nickname.reason === 'reserved' ? 'nickname_reserved' : 'invalid_nickname',
+      nickname.message,
+    )
+  }
+
+  await mockDelay(400)
+
+  if (authDb.isNicknameTaken(nickname.value, current.id)) {
+    throw new AuthError('nickname_taken', '이미 사용 중인 닉네임이에요.')
+  }
+
+  // 아바타 프리셋은 성별로 나뉜다. 성별을 바꾸면 맞지 않는 프리셋은 비워둔다.
+  const preset = findPreset(input.avatarPreset)
+  const avatarPreset = preset?.gender === input.gender ? preset.key : null
+
+  const updated = authDb.updateUser(current.id, {
+    nickname: nickname.value,
+    nicknameKey: nicknameKey(nickname.value),
+    gender: input.gender,
+    avatarPreset,
+  })
+
+  return toAuthUser(updated)
 }

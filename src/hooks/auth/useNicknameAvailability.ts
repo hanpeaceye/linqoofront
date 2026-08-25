@@ -14,7 +14,7 @@ const FORMAT_ERROR_DELAY_MS = 2000
  * 입력이 멈춘 뒤에만 중복 확인을 보낸다.
  * 형식 오류는 서버를 거치지 않고 즉시 판정한다(불필요한 호출 방지).
  */
-export function useNicknameAvailability(value: string) {
+export function useNicknameAvailability(value: string, exceptUserId?: string) {
   const [debounced, setDebounced] = useState(value)
   const idle = useIsIdle(value, FORMAT_ERROR_DELAY_MS)
 
@@ -29,8 +29,8 @@ export function useNicknameAvailability(value: string) {
   const shouldQuery = local.ok && !isEmpty
 
   const query = useQuery({
-    queryKey: queryKeys.nicknameAvailability(local.ok ? local.key : ''),
-    queryFn: () => checkNicknameAvailability(debounced),
+    queryKey: queryKeys.nicknameAvailability(local.ok ? local.key : '', exceptUserId),
+    queryFn: () => checkNicknameAvailability(debounced, exceptUserId),
     enabled: shouldQuery,
     staleTime: 1000 * 30,
     retry: false,

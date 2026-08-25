@@ -131,6 +131,17 @@ export const authDb = {
     return user
   },
 
+  /** 프로필 수정. 실제 서버의 PATCH /users/me 자리. */
+  updateUser(userId: string, patch: Partial<Omit<StoredUser, 'id'>>): StoredUser {
+    const existing = state.users.find((user) => user.id === userId)
+    if (!existing) throw new Error(`user not found: ${userId}`)
+
+    const updated: StoredUser = { ...existing, ...patch }
+    state.users = state.users.map((user) => (user.id === userId ? updated : user))
+    persist()
+    return updated
+  },
+
   createSession(userId: string): string {
     const token = `sess-${randomId()}`
     state.sessions = { ...state.sessions, [token]: userId }

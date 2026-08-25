@@ -14,6 +14,7 @@ import { PlazaUserMenuPopover } from '@/components/home/PlazaUserMenuPopover'
 import { FloatingNavBar } from '@/components/common/FloatingNavBar'
 import { toast } from '@/components/common/Toast'
 import { BOTTOM_NAV_ITEMS } from '@/constants/navigation'
+import { useSession } from '@/hooks/auth/useSession'
 import { usePlazaSpeechBubbles } from '@/hooks/home/usePlazaSpeechBubbles'
 import { getPlazaChatMessagesByFloorId } from '@/mocks/plaza-chat.mock'
 import { getFloorById, getNpcsByFloor, getTablesByFloor } from '@/mocks/plaza-floors.mock'
@@ -25,6 +26,9 @@ import type { PlazaNpc, PlazaTable } from '@/types/plaza.types'
 export function HomePage() {
   const { floorId, selfPosition, points, setFloor, moveTo } = usePlazaStore()
   const { speechBubbles, showSpeechBubble } = usePlazaSpeechBubbles()
+  const { user } = useSession()
+  // 프로필에서 닉네임을 바꾸면 광장의 내 캐릭터·말풍선에도 바로 반영된다.
+  const myName = user?.nickname ?? '나'
 
   const [floorPickerOpen, setFloorPickerOpen] = useState(false)
   const [tableListOpen, setTableListOpen] = useState(false)
@@ -55,7 +59,7 @@ export function HomePage() {
 
     setMessages((prev) => [
       ...prev,
-      { id: `local-${Date.now()}`, userId: CURRENT_USER_ID, name: '민지', message: trimmed, time: '방금' },
+      { id: `local-${Date.now()}`, userId: CURRENT_USER_ID, name: myName, message: trimmed, time: '방금' },
     ])
     showSpeechBubble(CURRENT_USER_ID, trimmed)
     setDraft('')
@@ -144,7 +148,7 @@ export function HomePage() {
           ))}
 
           <PlazaSelfMarker
-            name="민지"
+            name={myName}
             position={selfPosition}
             speechBubble={speechBubbles[CURRENT_USER_ID]}
           />

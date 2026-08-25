@@ -1,6 +1,7 @@
 export const queryKeys = {
   session: ['auth', 'session'] as const,
-  nicknameAvailability: (value: string) => ['auth', 'nickname', value] as const,
+  nicknameAvailability: (value: string, exceptUserId = '') =>
+    ['auth', 'nickname', value, exceptUserId] as const,
   feed: ['feed'] as const,
   rooms: ['rooms'] as const,
   room: (roomId: string) => ['rooms', roomId] as const,
